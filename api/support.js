@@ -177,6 +177,8 @@ module.exports = async (req, res) => {
       const accHolder = clip(b.accountHolder, 100);
       const accNo = (clip(b.accountNumber, 20) || '').replace(/\s/g, '');
       const ifsc = (clip(b.ifsc, 11) || '').toUpperCase();
+      // Who brought this owner (?by=<code> link, e.g. a field visit). Letters, digits, - and _ only.
+      const referredBy = (typeof b.referredBy === 'string' ? b.referredBy : '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 
       // Short form (Nov 2026): only the basics are required here. Registration, ID proof,
       // address and payout details are collected in the host's Setup checklist after the
@@ -226,9 +228,20 @@ module.exports = async (req, res) => {
         rooms, max_guests: maxGuests, address: address || '', map_url: mapUrl || null, checkin_time: checkinTime || null, checkout_time: checkoutTime || null,
         house_rules: houseRules, registration_no: registrationNo || '', registration_doc: regRef ? `${regRef.bucket}/${regRef.path}` : '', gstin: gstin || null,
       };
-      const insRes = await fetch(`${SUPABASE_URL}/rest/v1/partner_applications`, {
+      if (referredBy) row.source = referredBy;
+      let insRes = await fetch(`${SUPABASE_URL}/rest/v1/partner_applications`, {
         method: 'POST', headers: { ...svcHeaders, Prefer: 'return=representation' }, body: JSON.stringify(row),
       });
+      // If the "source" column hasn't been added yet (supabase/add-application-source.sql),
+      // save the application without it rather than losing it.
+      if (!insRes.ok && row.source) {
+        const errText = await insRes.text();
+        console.error('partner app insert with source failed, retrying without', errText);
+        delete row.source;
+        insRes = await fetch(`${SUPABASE_URL}/rest/v1/partner_applications`, {
+          method: 'POST', headers: { ...svcHeaders, Prefer: 'return=representation' }, body: JSON.stringify(row),
+        });
+      }
       if (!insRes.ok) { console.error('partner app insert failed', await insRes.text()); res.status(500).json({ error: 'Could not save your application right now. Please try again.' }); return; }
       const [savedApp] = await insRes.json().catch(() => [null]);
       // Payout details in their own server-only table (no browser access at all).
@@ -244,11 +257,12 @@ module.exports = async (req, res) => {
       if (adminEmail) {
         await sendEmail({
           to: notifyEmail(),
-          subject: `New host application: ${propertyName}`,
+          subject: `New host application: ${propertyName}${referredBy ? ` (via ${referredBy})` : ''}`,
           html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:20px">
             <h3 style="color:#2d5a3d">New host application</h3>
             <p><b>${esc(propertyName)}</b> — ${esc(location)}<br/>${esc(propertyType)} · ${price >= 100 ? '₹' + price + '/night' : 'price to agree on the call'} · ${rooms} rooms · up to ${maxGuests} guests<br/>${registrationNo ? 'HP registration: ' + esc(registrationNo) : 'Short application — registration, ID and bank details come in host setup'} · ${photoRefs.length} photo${photoRefs.length === 1 ? '' : 's'}<br/>
             ${esc(ownerName)} · ${esc(phone)} · ${esc(email)}</p>
+            ${referredBy ? `<p><b>Referred by:</b> ${esc(referredBy)}</p>` : ''}
             <p>Review it in the admin panel → Host Applications, then approve or reject.</p></div>`,
         });
       }

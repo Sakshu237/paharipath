@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>List your homestay — PahariPath for hosts</title>
+<meta name="description" content="Own a registered homestay in Himachal? List it on PahariPath free. 0% host fee until 28 Feb 2027."/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta property="og:title" content="List your homestay on PahariPath"/>
+<meta property="og:description" content="Free to list. 0% host fee until 28 Feb 2027. Only 20 founding homestays."/>
+<meta property="og:image" content="https://paharipath.in/og-image.jpg"/>
+<link rel="icon" href="/icon-192.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--pine:#1a3d2b;--moss:#2d5a40;--sage:#4a7c5f;--mist:#e8ede9;--clay:#c4704a;--stone:#5f6f62;--ink:#1c2420;--cream:#faf9f6;--fd:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--fb);color:var(--ink);background:var(--cream);font-size:16px;line-height:1.6}
+a{color:var(--pine)}
+header{background:var(--pine);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header a{color:#fff;text-decoration:none;font-family:var(--fd);font-size:24px;font-weight:600}
+.lang{display:flex;padding:3px;background:rgba(255,255,255,.15);border-radius:10px}
+.lang button{min-height:36px;min-width:52px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#fff;font:600 13px var(--fb);cursor:pointer}
+.lang button.on{background:#fff;color:var(--pine)}
+.hero{background:linear-gradient(160deg,var(--pine),var(--moss));color:#fff;padding:30px 20px 34px}
+.hero .in{max-width:720px;margin:0 auto}
+.hero h1{font-family:var(--fd);font-size:36px;line-height:1.15;margin:0 0 10px}
+.hero p{margin:0 0 18px;opacity:.92;font-size:16.5px}
+.pill{display:inline-block;background:var(--clay);color:#fff;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:20px;margin-bottom:12px;letter-spacing:.02em}
+.wrap{max-width:720px;margin:0 auto;padding:6px 18px 40px}
+h2{font-family:var(--fd);font-size:27px;color:var(--pine);margin:30px 0 12px;line-height:1.2}
+.btn{display:block;width:100%;min-height:54px;padding:14px 18px;background:var(--clay);color:#fff;border:none;border-radius:12px;font:700 16.5px var(--fb);cursor:pointer;text-align:center;text-decoration:none}
+.btn.pine{background:var(--pine)}
+.btn.ghost{background:#fff;color:var(--pine);border:1.5px solid rgba(26,61,43,.3)}
+.btn.wa{background:#1e7a45}
+.btns{display:grid;gap:10px}
+.hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.cards{display:grid;gap:10px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 3px 16px rgba(26,61,43,.07);display:flex;gap:12px;align-items:flex-start}
+.card .ic{font-size:26px;line-height:1.1;flex-shrink:0}
+.card b{display:block;font-size:16px;color:var(--pine)}
+.card span{font-size:14.5px;color:var(--stone)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;background:#fff;border-radius:14px;padding:13px 16px 13px 56px;position:relative;box-shadow:0 3px 16px rgba(26,61,43,.07);font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:15px;background:var(--pine);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.steps li b{display:block;color:var(--pine)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 16px rgba(26,61,43,.07);font-size:14.5px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #eef1ef;vertical-align:top}
+th{background:var(--mist);color:var(--pine);font-size:13px}
+tr:last-child td{border-bottom:0}
+.note{font-size:13.5px;color:var(--stone);margin:10px 2px 0}
+.need{background:#fff;border-radius:14px;padding:6px 16px;box-shadow:0 3px 16px rgba(26,61,43,.07)}
+.need div{padding:9px 0;border-bottom:1px solid #eef1ef;font-size:15px}.need div:last-child{border:0}
+details{background:#fff;border-radius:12px;padding:0 16px;margin-bottom:8px;box-shadow:0 3px 16px rgba(26,61,43,.06)}
+summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--pine);list-style:none;font-size:15.5px}
+summary::after{content:'+';float:right;font-size:20px;line-height:1}
+details[open] summary::after{content:'−'}
+details p{margin:0 0 14px;font-size:14.5px;color:var(--ink)}
+.cta{background:var(--mist);border-radius:16px;padding:20px 18px;margin-top:30px;text-align:center}
+.cta h2{margin-top:0}
+.share{margin-top:24px;border-top:1px dashed #c9d3ce;padding-top:18px}
+.share .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.share .btn{font-size:14.5px;min-height:48px}
+.mo{position:fixed;inset:0;background:rgba(10,20,15,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.mo.open{display:flex}
+.mo .box{background:#fff;border-radius:18px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
+#qr{display:flex;justify-content:center;margin:12px 0}
+#qr img,#qr canvas{width:240px;height:240px;image-rendering:pixelated}
+footer{text-align:center;font-size:12.5px;color:var(--stone);padding:20px 18px 30px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">PahariPath</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-l="hi" lang="hi">हिंदी</button>
+    <button type="button" data-l="en">English</button>
+  </div>
+</header>
+
+<section class="hero"><div class="in">
+  <div class="pill" data-t="pill"></div>
+  <h1 data-t="h1"></h1>
+  <p data-t="lead"></p>
+  <div class="btns">
+    <a class="btn js-apply" href="/list-your-homestay" data-t="apply"></a>
+    <a class="btn ghost" href="/sample-stays" data-t="seeSample"></a>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <h2 data-t="whyH"></h2>
+  <div class="cards">
+    <div class="card"><div class="ic">🧭</div><div><b data-t="w1b"></b><span data-t="w1"></span></div></div>
+    <div class="card"><div class="ic">🤝</div><div><b data-t="w2b"></b><span data-t="w2"></span></div></div>
+    <div class="card"><div class="ic">🔓</div><div><b data-t="w3b"></b><span data-t="w3"></span></div></div>
+    <div class="card"><div class="ic">📱</div><div><b data-t="w4b"></b><span data-t="w4"></span></div></div>
+    <div class="card"><div class="ic">📸</div><div><b data-t="w5b"></b><span data-t="w5"></span></div></div>
+  </div>
+
+  <h2 data-t="howH"></h2>
+  <ol class="steps">
+    <li><b data-t="s1b"></b><span data-t="s1"></span></li>
+    <li><b data-t="s2b"></b><span data-t="s2"></span></li>
+    <li><b data-t="s3b"></b><span data-t="s3"></span></li>
+    <li><b data-t="s4b"></b><span data-t="s4"></span></li>
+  </ol>
+
+  <h2 data-t="feeH"></h2>
+  <table>
+    <tr><th data-t="fPeriod"></th><th data-t="fHost"></th></tr>
+    <tr><td data-t="fNow"></td><td><b data-t="fZero"></b></td></tr>
+    <tr><td data-t="fLater"></td><td data-t="fLaterV"></td></tr>
+    <tr><td data-t="fList"></td><td data-t="fFree"></td></tr>
+  </table>
+  <p class="note" data-t="feeNote"></p>
+
+  <h2 data-t="needH"></h2>
+  <div class="need">
+    <div data-t="n1"></div>
+    <div data-t="n2"></div>
+    <div data-t="n3"></div>
+    <div data-t="n4"></div>
+    <div data-t="n5"></div>
+  </div>
+  <p class="note" data-t="needNote"></p>
+
+  <h2 data-t="faqH"></h2>
+  <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+  <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+  <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+  <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+  <details><summary data-t="q5"></summary><p data-t="a5"></p></details>
+  <details><summary data-t="q6"></summary><p data-t="a6"></p></details>
+  <details><summary data-t="q7"></summary><p data-t="a7"></p></details>
+
+  <div class="cta">
+    <h2 data-t="ctaH"></h2>
+    <p style="margin:0 0 14px;color:var(--stone);font-size:15px" data-t="ctaP"></p>
+    <div class="btns">
+      <a class="btn js-apply" href="/list-your-homestay" data-t="apply"></a>
+      <a class="btn wa" id="waHelp" href="#" target="_blank" rel="noopener" data-t="waHelp"></a>
+    </div>
+  </div>
+
+  <div class="share">
+    <p style="margin:0 0 10px;font-size:14px;color:var(--stone);text-align:center" data-t="shareP"></p>
+    <div class="row">
+      <button type="button" class="btn ghost" id="qrBtn" data-t="showQr"></button>
+      <a class="btn ghost" id="waShare" href="#" target="_blank" rel="noopener" data-t="sendWa"></a>
+    </div>
+  </div>
+</div>
+
+<footer>PahariPath · Udyam/MSME registered · Nadaun, Hamirpur, HP · hello@paharipath.in<br><a href="/privacy-policy.html">Privacy</a> · <a href="/terms-of-service.html">Terms</a></footer>
+
+<div class="mo" id="qrMo"><div class="box">
+  <b style="font-family:var(--fd);font-size:22px;color:var(--pine)" data-t="qrT"></b>
+  <div id="qr"></div>
+  <p style="font-size:13.5px;color:var(--stone);margin:0 0 14px" data-t="qrP"></p>
+  <button type="button" class="btn pine" onclick="document.getElementById('qrMo').classList.remove('open')" data-t="close"></button>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  var WA = '919317110366';
+  var T = {
+    en: {
+      pill: 'Only 20 founding homestays',
+      h1: 'Bring the right guests to your homestay',
+      lead: 'PahariPath sends travellers to quiet, offbeat Himachal — places like yours. Listing is free, and hosts pay no fee until 28 February 2027.',
+      apply: 'List my homestay — 3 minutes', seeSample: 'See how a listing looks',
+      whyH: 'Why list with PahariPath',
+      w1b: 'Travellers who want your village', w1: 'Our site steers people away from crowded spots, toward quieter places. They come looking for a stay like yours.',
+      w2b: '0% host fee until 28 Feb 2027', w2: 'The full room price is yours. Founding hosts pay 2% less than the standard rate after that, for as long as you stay with us.',
+      w3b: 'No lock-in', w3: 'Keep your other booking apps and your direct guests. Leave any time with 30 days\' notice.',
+      w4b: 'You decide every booking', w4: 'Guests send a request. You accept or decline within 24 hours. You chat with them on PahariPath before they come.',
+      w5b: 'We build your listing', w5: 'We write it, set it up and share it on our website and Instagram. You get a free host dashboard with bookings, calendar and earnings.',
+      howH: 'How it works',
+      s1b: 'Apply', s1: 'Name, phone, homestay, rooms and a few photos. Takes about 3 minutes.',
+      s2b: 'We call you', s2: 'On WhatsApp within 48 hours. We agree the room price and sign a simple partner agreement.',
+      s3b: 'Setup', s3: 'Your host login comes to your email. Add your homestay registration, an ID and your UPI or bank details.',
+      s4b: 'You go live', s4: 'Your homestay appears on PahariPath and booking requests start coming to you.',
+      feeH: 'What it costs you',
+      fPeriod: 'When', fHost: 'Host fee',
+      fNow: 'Now to 28 Feb 2027', fZero: '0% — nothing',
+      fLater: 'From 1 Mar 2027', fLaterV: 'A small commission on completed bookings only. Founding hosts pay 2% less. We tell you the exact rate at least 30 days before.',
+      fList: 'Listing, photos, dashboard', fFree: 'Free',
+      feeNote: 'Until online payment starts, the guest pays you directly or on arrival. No booking, no fee — ever.',
+      needH: 'What you need',
+      n1: '✅ HP Tourism homestay registration (required by law)', n2: '✅ An ID proof (Aadhaar or other government ID)', n3: '✅ UPI ID or bank account for payouts',
+      n4: '✅ Good photos: outside, each room, bathroom, view', n5: '✅ An email for your host login (a family member\'s is fine)',
+      needNote: 'Only the basics are needed to apply. Papers and bank details come after our call.',
+      faqH: 'Questions owners ask',
+      q1: 'Do I pay anything to join?', a1: 'No. Listing is free. There is no host fee until 28 February 2027, and after that only a small commission on bookings that actually happen.',
+      q2: 'Can I stay on other apps too?', a2: 'Yes. You can keep other platforms and your own direct guests. We only ask that your PahariPath price is not higher than elsewhere for the same room.',
+      q3: 'Who sets my price?', a3: 'We agree it with you on the call. Later changes are made by the PahariPath team within 3 working days — just tell us.',
+      q4: 'How do I get paid?', a4: 'For now the guest pays you directly or on arrival. When online payment starts, PahariPath collects it and pays you within 7 days of check-in.',
+      q5: 'What if I don\'t like a request?', a5: 'You can decline it. Every booking is your choice. If you don\'t answer in 24 hours, the request expires.',
+      q6: 'How many bookings will I get?', a6: 'We are new and honest about it: we can\'t promise a number. We are starting with only 15–20 homestays so each one gets real attention and promotion.',
+      q7: 'I don\'t have a homestay registration yet.', a7: 'We can only list registered homestays. Register with HP Tourism first, then apply — we\'re happy to answer questions on WhatsApp.',
+      ctaH: 'Be one of the first 20', ctaP: 'Founding hosts keep a lower rate for as long as they stay with PahariPath.',
+      waHelp: '💬 Questions? WhatsApp us',
+      shareP: 'Sharing this with a homestay owner?', showQr: '📱 Show QR code', sendWa: '↗ Send on WhatsApp',
+      qrT: 'Scan to open', qrP: 'Point the phone camera at this code. It opens this page.', close: 'Close',
+      waHelpMsg: 'Hi PahariPath, I own a homestay and have a question about listing it.',
+      waShareMsg: 'Namaste! List your homestay on PahariPath — free, and 0% host fee until 28 Feb 2027:'
+    },
+    hi: {
+      pill: 'सिर्फ़ 20 फ़ाउंडिंग होमस्टे',
+      h1: 'अपने होमस्टे पर सही मेहमान लाइए',
+      lead: 'PahariPath यात्रियों को हिमाचल की शांत, कम भीड़ वाली जगहों पर भेजता है — आपके गाँव जैसी जगहों पर। लिस्टिंग मुफ़्त है, और 28 फ़रवरी 2027 तक होस्ट से कोई फ़ीस नहीं।',
+      apply: 'मेरा होमस्टे लिस्ट करें — 3 मिनट', seeSample: 'देखें लिस्टिंग कैसी दिखती है',
+      whyH: 'PahariPath पर क्यों लिस्ट करें',
+      w1b: 'ऐसे मेहमान जो आपके गाँव आना चाहते हैं', w1: 'हमारी साइट लोगों को भीड़ वाली जगहों से हटाकर शांत जगहों की ओर ले जाती है। वो आपके जैसे होमस्टे ढूँढते हुए आते हैं।',
+      w2b: '28 फ़रवरी 2027 तक 0% होस्ट फ़ीस', w2: 'कमरे का पूरा किराया आपका। उसके बाद फ़ाउंडिंग होस्ट आम रेट से 2% कम देते हैं, जब तक आप हमारे साथ हैं।',
+      w3b: 'कोई बंधन नहीं', w3: 'अपने दूसरे बुकिंग ऐप और सीधे आने वाले मेहमान रखिए। 30 दिन का नोटिस देकर कभी भी छोड़ सकते हैं।',
+      w4b: 'हर बुकिंग का फ़ैसला आपका', w4: 'मेहमान रिक्वेस्ट भेजता है। आप 24 घंटे में हाँ या ना करते हैं। आने से पहले PahariPath पर ही उनसे बात करते हैं।',
+      w5b: 'आपकी लिस्टिंग हम बनाते हैं', w5: 'हम लिखते हैं, सेट करते हैं, और वेबसाइट व Instagram पर दिखाते हैं। आपको मुफ़्त होस्ट डैशबोर्ड मिलता है — बुकिंग, कैलेंडर और कमाई।',
+      howH: 'कैसे काम करता है',
+      s1b: 'आवेदन करें', s1: 'नाम, फ़ोन, होमस्टे, कमरे और कुछ फ़ोटो। लगभग 3 मिनट।',
+      s2b: 'हम कॉल करेंगे', s2: '48 घंटे के अंदर WhatsApp पर। कमरे का किराया तय करेंगे और एक आसान पार्टनर एग्रीमेंट साइन होगा।',
+      s3b: 'सेटअप', s3: 'आपका होस्ट लॉगिन ईमेल पर आएगा। होमस्टे रजिस्ट्रेशन, एक पहचान पत्र और UPI या बैंक की जानकारी डालें।',
+      s4b: 'होमस्टे लाइव', s4: 'आपका होमस्टे PahariPath पर दिखने लगता है और बुकिंग रिक्वेस्ट आपके पास आने लगती हैं।',
+      feeH: 'आपका कितना ख़र्च',
+      fPeriod: 'कब', fHost: 'होस्ट फ़ीस',
+      fNow: 'अभी से 28 फ़र॰ 2027 तक', fZero: '0% — कुछ नहीं',
+      fLater: '1 मार्च 2027 से', fLaterV: 'सिर्फ़ पूरी हुई बुकिंग पर छोटा सा कमीशन। फ़ाउंडिंग होस्ट 2% कम देते हैं। सही रेट कम से कम 30 दिन पहले बताएँगे।',
+      fList: 'लिस्टिंग, फ़ोटो, डैशबोर्ड', fFree: 'मुफ़्त',
+      feeNote: 'जब तक ऑनलाइन पेमेंट शुरू नहीं होता, मेहमान सीधे आपको या पहुँचने पर पैसे देता है। बुकिंग नहीं, तो फ़ीस भी नहीं — कभी नहीं।',
+      needH: 'आपको क्या चाहिए',
+      n1: '✅ HP टूरिज़्म होमस्टे रजिस्ट्रेशन (क़ानूनन ज़रूरी)', n2: '✅ एक पहचान पत्र (आधार या कोई सरकारी ID)', n3: '✅ पेमेंट के लिए UPI ID या बैंक खाता',
+      n4: '✅ अच्छी फ़ोटो: बाहर से, हर कमरा, बाथरूम, नज़ारा', n5: '✅ होस्ट लॉगिन के लिए एक ईमेल (परिवार के किसी सदस्य का भी चलेगा)',
+      needNote: 'आवेदन के लिए सिर्फ़ बुनियादी जानकारी चाहिए। काग़ज़ और बैंक की जानकारी हमारी कॉल के बाद।',
+      faqH: 'मालिक अक्सर पूछते हैं',
+      q1: 'जुड़ने के लिए कुछ देना पड़ेगा?', a1: 'नहीं। लिस्टिंग मुफ़्त है। 28 फ़रवरी 2027 तक कोई होस्ट फ़ीस नहीं, और उसके बाद भी सिर्फ़ असल में हुई बुकिंग पर छोटा सा कमीशन।',
+      q2: 'क्या मैं दूसरे ऐप पर भी रह सकता हूँ?', a2: 'हाँ। दूसरे प्लेटफ़ॉर्म और अपने सीधे मेहमान रख सकते हैं। बस उसी कमरे का PahariPath पर किराया बाक़ी जगहों से ज़्यादा न हो।',
+      q3: 'मेरा किराया कौन तय करेगा?', a3: 'कॉल पर आपके साथ मिलकर तय करेंगे। बाद में बदलना हो तो बताइए — PahariPath टीम 3 कामकाजी दिनों में बदल देगी।',
+      q4: 'मुझे पैसे कैसे मिलेंगे?', a4: 'अभी मेहमान सीधे आपको या पहुँचने पर देता है। ऑनलाइन पेमेंट शुरू होने पर PahariPath पैसे लेकर चेक-इन के 7 दिन के अंदर आपको भेजेगा।',
+      q5: 'कोई रिक्वेस्ट पसंद न आए तो?', a5: 'आप मना कर सकते हैं। हर बुकिंग आपकी मर्ज़ी से। 24 घंटे में जवाब न दें तो रिक्वेस्ट अपने आप ख़त्म।',
+      q6: 'कितनी बुकिंग मिलेंगी?', a6: 'हम नए हैं और साफ़ कहते हैं: कोई गिनती का वादा नहीं कर सकते। हम सिर्फ़ 15–20 होमस्टे से शुरू कर रहे हैं ताकि हर एक पर पूरा ध्यान और प्रचार हो।',
+      q7: 'मेरा होमस्टे अभी रजिस्टर्ड नहीं है।', a7: 'हम सिर्फ़ रजिस्टर्ड होमस्टे लिस्ट करते हैं। पहले HP टूरिज़्म में रजिस्ट्रेशन करवाइए, फिर आवेदन करें — सवाल हों तो WhatsApp कीजिए।',
+      ctaH: 'पहले 20 में शामिल होइए', ctaP: 'फ़ाउंडिंग होस्ट को कम रेट तब तक मिलता है जब तक वो PahariPath के साथ हैं।',
+      waHelp: '💬 सवाल? WhatsApp कीजिए',
+      shareP: 'किसी होमस्टे मालिक को दिखा रहे हैं?', showQr: '📱 QR कोड दिखाएँ', sendWa: '↗ WhatsApp पर भेजें',
+      qrT: 'स्कैन करके खोलें', qrP: 'फ़ोन का कैमरा इस कोड पर रखें। यही पेज खुल जाएगा।', close: 'बंद करें',
+      waHelpMsg: 'नमस्ते PahariPath, मेरा होमस्टे है और लिस्टिंग के बारे में एक सवाल है।',
+      waShareMsg: 'नमस्ते! अपना होमस्टे PahariPath पर लिस्ट कीजिए — मुफ़्त, और 28 फ़र॰ 2027 तक 0% होस्ट फ़ीस:'
+    }
+  };
+
+  var qs = new URLSearchParams(location.search);
+  // ?by=<code> marks who brought this owner (e.g. a field visit). Kept for this browser
+  // and passed on to the listing form, which saves it with the application.
+  var by = (qs.get('by') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  try { if (by) localStorage.setItem('pp_ref', by); else by = localStorage.getItem('pp_ref') || ''; } catch (e) {}
+  var lang = qs.get('lang');
+  if (lang !== 'en' && lang !== 'hi') { try { lang = localStorage.getItem('pp_lang'); } catch (e) {} }
+  if (lang !== 'en' && lang !== 'hi') lang = 'hi';
+
+  function pageUrl() { return location.origin + '/for-hosts' + (by ? '?by=' + encodeURIComponent(by) : ''); }
+  function applyUrl() { var p = new URLSearchParams(); p.set('lang', lang); if (by) p.set('by', by); return '/list-your-homestay?' + p.toString(); }
+
+  function setLang(l) {
+    lang = l; var t = T[l];
+    try { localStorage.setItem('pp_lang', l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-t]').forEach(function (el) { var v = t[el.getAttribute('data-t')]; if (typeof v === 'string') el.textContent = v; });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-l') === l); b.setAttribute('aria-pressed', b.getAttribute('data-l') === l); });
+    document.querySelectorAll('.js-apply').forEach(function (a) { a.href = applyUrl(); });
+    document.getElementById('waHelp').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t.waHelpMsg);
+    document.getElementById('waShare').href = 'https://wa.me/?text=' + encodeURIComponent(t.waShareMsg + ' ' + pageUrl());
+  }
+  document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-l')); }); });
+
+  document.getElementById('qrBtn').addEventListener('click', function () {
+    var box = document.getElementById('qr');
+    if (window.qrcode) {
+      var q = qrcode(0, 'M'); q.addData(pageUrl()); q.make();
+      box.innerHTML = q.createImgTag(8, 8);
+    } else {
+      box.innerHTML = '<p style="font-size:14px">' + pageUrl() + '</p>';
+    }
+    document.getElementById('qrMo').classList.add('open');
+  });
+  document.getElementById('qrMo').addEventListener('click', function (e) { if (e.target.id === 'qrMo') e.target.classList.remove('open'); });
+
+  setLang(lang);
+})();
+</script>
+</body>
+</html>

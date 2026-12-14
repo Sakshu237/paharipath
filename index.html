@@ -1816,6 +1816,20 @@ async function ppUpload(bucket,name,blob){
   const {error}=await _sb.storage.from(bucket).upload(name,blob,{upsert:false,contentType:blob.type||undefined});
   return error?null:bucket+'/'+name;
 }
+// Who brought this owner (?by=<code> on /for-hosts or /list-your-homestay, e.g. a cofounder's field visit).
+function ppRef(){try{return(localStorage.getItem('pp_ref')||'').slice(0,40);}catch(e){return '';}}
+// Deep link for owners: paharipath.in/list-your-homestay (or #list-homestay) opens the form straight away.
+// Optional ?lang=hi|en picks the form language, ?by=<code> records who referred them.
+(function(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const by=(q.get('by')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);
+    if(by)localStorage.setItem('pp_ref',by);
+    const l=q.get('lang');if(l==='hi'||l==='en')localStorage.setItem('pp_lang',l);
+  }catch(e){}
+  const open=()=>{if(location.pathname.replace(/\/$/,'')==='/list-your-homestay'||location.hash==='#list-homestay')setTimeout(showPartnerForm,300);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open);else open();
+})();
 async function ppSubmit(){
   if(_ppBusy)return;
   const t=ppT();
@@ -1847,7 +1861,7 @@ async function ppSubmit(){
     try{
       res=await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'partner-apply',propertyName:name,location:loc,ownerName:owner,phone,email,
-        price:price?parseInt(price):null,propertyType:'Homestay',photos:photoRefs,rooms,maxGuests,lang:_ppLang})});
+        price:price?parseInt(price):null,propertyType:'Homestay',photos:photoRefs,rooms,maxGuests,lang:_ppLang,referredBy:ppRef()})});
       data=await res.json().catch(()=>({}));
     }catch(netErr){toast(t.noNet);restore();return;}
     if(res.ok&&data.success){
@@ -1876,6 +1890,6 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <a class="pp-wa" href="https://wa.me/919317110366?text=Hi%20PahariPath%21%20I%27m%20planning%20a%20trip%20to%20Himachal.%0ADates%3A%20%0AWho%27s%20coming%3A%20%0ACan%20you%20suggest%20quiet%20places%20with%20rooms%20free%3F" target="_blank" rel="noopener" aria-label="Chat with PahariPath on WhatsApp"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"></path></svg><span>Ask a local</span></a>
-<style>.pp-wa{position:fixed;right:16px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#1e7a45;color:#fff;text-decoration:none;font-family:var(--fb);font-size:14px;font-weight:600;padding:12px 16px;border-radius:28px;box-shadow:0 6px 20px rgba(0,0,0,.18)}.pp-wa:hover{background:#176238;color:#fff}@media(max-width:640px){.pp-wa span{display:none}.pp-wa{padding:13px;right:12px;bottom:14px}}</style>
+<style>body:has(#partnerMo.open) .pp-wa{display:none}.pp-wa{position:fixed;right:16px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#1e7a45;color:#fff;text-decoration:none;font-family:var(--fb);font-size:14px;font-weight:600;padding:12px 16px;border-radius:28px;box-shadow:0 6px 20px rgba(0,0,0,.18)}.pp-wa:hover{background:#176238;color:#fff}@media(max-width:640px){.pp-wa span{display:none}.pp-wa{padding:13px;right:12px;bottom:14px}}</style>
 </body>
 </html>

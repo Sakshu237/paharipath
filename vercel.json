@@ -24,6 +24,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/list-your-homestay",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/for-hosts",
+      "destination": "/for-hosts.html"
+    },
+    {
       "source": "/sample-stays",
       "destination": "/sample-stays.html"
     }
