@@ -14,7 +14,7 @@
   'use strict';
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const S = { stays: [], bookings: [], prizes: [], dash: null, bFilter: 'requested', sFilter: 'all', editing: null, busy: false };
+  const S = { stays: [], bookings: [], prizes: [], dash: null, bFilter: 'requested', sFilter: 'all', editing: null, busy: false, paper: null, paperData: null };
 
   async function api(action, payload) {
     const { data: { session } } = await _sb.auth.getSession();
@@ -48,6 +48,43 @@
     return `<button type="button" onclick="${onclick}" style="${k};font-family:var(--fb);font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;min-height:36px">${label}</button>`;
   };
   const card = (title, inner, sub) => `<div class="adm-panel" style="margin-bottom:16px"><h3 style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">${title}${sub ? `<span style="font-size:12px;font-weight:400;color:var(--stone)">${sub}</span>` : ''}</h3>${inner}</div>`;
+
+  // Signed agreement panel for one stay — admin only (hosts never see paper copies).
+  function paperPanel(s) {
+    const d = S.paperData;
+    const box = inner => `<div style="margin-top:10px;background:#f6f8f6;padding:12px;border-radius:10px;font-size:13px">${inner}</div>`;
+    if (!d || d.stayId !== s.id) return box('<span style="color:var(--stone)">Loading…</span>');
+    if (d.error) return box(`<span style="color:#a3261f">${esc(d.error)}</span>`);
+    const on = d.online
+      ? `✅ Signed online by <b>${esc(d.online.signed_name)}</b> on ${fmtDate(d.online.signed_at)} · ${esc(d.online.agreement_no)} · <a href="/host-agreement.html?stay=${s.id}" target="_blank" rel="noopener" style="color:var(--pine);font-weight:600">Open online copy</a>`
+      : '<span style="color:var(--stone)">Not signed online yet (the host signs in Setup after approval).</span>';
+    const list = d.copies.length ? d.copies.map(c => `
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid #e6ebe7">
+        <div>${c.pdf ? '📄' : '🖼️'} <a href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="color:var(--pine);font-weight:600">${c.pdf ? 'Open PDF' : 'Open photo'}</a>
+          <span style="color:var(--stone);font-size:12px"> · ${c.signed_on ? 'signed ' + fmtDate(c.signed_on) + ' · ' : ''}uploaded ${fmtDate(c.uploaded_at)}${c.note ? ' · ' + esc(c.note) : ''}</span></div>
+        ${btn('Remove', `ppAdmin.paperDelete(${c.id},${s.id})`, 'warn')}
+      </div>`).join('') : '<div style="color:var(--stone);padding:6px 0">No paper copy uploaded yet.</div>';
+    return box(`
+      <div style="font-weight:700;color:var(--pine);margin-bottom:6px">Host agreement · admin only</div>
+      <div style="margin-bottom:10px">${on}</div>
+      <div style="font-weight:600;margin-bottom:2px">Signed paper copies</div>
+      ${list}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px;align-items:end">
+        <label style="font-size:11.5px;color:var(--stone)">Photos or PDF of the signed pages<input id="ppPaperFiles" type="file" accept="image/*,application/pdf" multiple style="width:100%;font-size:12px"></label>
+        <label style="font-size:11.5px;color:var(--stone)">Date signed<input id="ppPaperDate" class="ai" type="date" style="width:100%"></label>
+        <label style="font-size:11.5px;color:var(--stone)">Note (optional)<input id="ppPaperNote" class="ai" maxlength="300" placeholder="e.g. signed by Shiv, stamp paper ₹100" style="width:100%"></label>
+        <div>${btn('Upload', `ppAdmin.paperUpload(${s.id})`, 'main')}</div>
+      </div>
+      <div style="font-size:11.5px;color:var(--stone);margin-top:6px">Kept in a private folder. Only admins can open these — the host never sees them.</div>`);
+  }
+  async function loadPaper(id) {
+    S.paperData = null; render();
+    try { const r = await api('paper-copy-list', { stayId: id }); S.paperData = { stayId: id, copies: r.copies || [], online: r.online }; }
+    catch (e) { S.paperData = { stayId: id, error: e.message, copies: [] }; }
+    const st = S.stays.find(x => x.id === id);
+    if (st && S.paperData && !S.paperData.error) { st.paper_copies = S.paperData.copies.length; st.online_signed = !!S.paperData.online; }
+    if (S.paper === id) render();
+  }
 
   // ── render ──
   function render() {
@@ -104,8 +141,10 @@
             ${STAY_STATUS.map(([k, l]) => `<button type="button" aria-pressed="${st === k}" onclick="ppAdmin.setStay(${s.id},{status:'${k}'})" style="font-family:var(--fb);font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer;border:1.5px solid ${st === k ? (k === 'hidden' ? '#a3261f' : 'var(--pine)') : '#dde3de'};background:${st === k ? (k === 'hidden' ? '#a3261f' : 'var(--pine)') : '#fff'};color:${st === k ? '#fff' : 'var(--ink)'}">${l}</button>`).join('')}
             ${btn(s.verified ? 'Unverify' : 'Verify', `ppAdmin.setStay(${s.id},{verified:${!s.verified}})`)}
             ${btn(editing ? 'Close' : 'Edit', `ppAdmin.edit(${editing ? 'null' : s.id})`)}
+            ${btn(S.paper === s.id ? 'Close agreement' : `📄 Agreement${s.online_signed ? ' ✓' : ''}${s.paper_copies ? ' · ' + s.paper_copies + ' paper' : ''}`, `ppAdmin.paper(${S.paper === s.id ? 'null' : s.id})`)}
           </div>
         </div>
+        ${S.paper === s.id ? paperPanel(s) : ''}
         ${editing ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;background:#f6f8f6;padding:10px;border-radius:10px">
           <label style="font-size:11.5px;color:var(--stone)">Name<input id="ppe-name" class="ai" value="${esc(s.name)}" style="width:100%"></label>
@@ -179,6 +218,38 @@
     reload: () => { const el = document.getElementById('adMain'); el && load(el); },
     filterBookings(k) { S.bFilter = k; render(); const t = document.getElementById('ppAdmB'); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     filterStays(k) { S.sFilter = k; render(); const t = document.getElementById('ppAdmS'); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    paper(id) { S.paper = id; if (id) loadPaper(id); else render(); },
+    async paperUpload(stayId) {
+      if (S.busy) return;
+      const files = [...((document.getElementById('ppPaperFiles') || {}).files || [])];
+      if (!files.length) return note('Choose the photos or PDF of the signed agreement first');
+      const signedOn = (document.getElementById('ppPaperDate') || {}).value || '';
+      const noteTxt = (document.getElementById('ppPaperNote') || {}).value || '';
+      S.busy = true; note('Uploading ' + files.length + ' file' + (files.length > 1 ? 's' : '') + '…');
+      let done = 0;
+      try {
+        for (const f of files) {
+          if (f.size > 15 * 1024 * 1024) { note(f.name + ' is too large (max 15 MB)'); continue; }
+          // Keep signed pages sharp: only shrink very large phone photos.
+          const blob = /^image\//.test(f.type) && f.size > 4 * 1024 * 1024 && typeof ppCompress === 'function' ? await ppCompress(f) : f;
+          const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' })[blob.type];
+          if (!ext) { note(f.name + ': only photos (JPG, PNG) or PDF'); continue; }
+          const u = await api('paper-copy-upload-url', { stayId, ext });
+          const { error } = await _sb.storage.from('host-verification').uploadToSignedUrl(u.path, u.token, blob, { contentType: blob.type });
+          if (error) throw new Error('Upload failed — check the connection and try again');
+          await api('paper-copy-save', { stayId, path: u.path, signedOn, note: noteTxt });
+          done++;
+        }
+        note(done ? `✓ ${done} file${done > 1 ? 's' : ''} saved` : 'Nothing was uploaded');
+      } catch (e) { note('Error: ' + e.message); }
+      S.busy = false; await loadPaper(stayId);
+    },
+    async paperDelete(id, stayId) {
+      if (S.busy || !confirm('Remove this paper copy? The file is deleted for good.')) return;
+      S.busy = true;
+      try { await api('paper-copy-delete', { id }); note('✓ Removed'); } catch (e) { note('Error: ' + e.message); }
+      S.busy = false; await loadPaper(stayId);
+    },
     edit(id) { S.editing = id; render(); },
     async markPrize(id, status) {
       if (S.busy) return;

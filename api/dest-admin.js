@@ -782,15 +782,88 @@ module.exports = async (req, res) => {
     }
 
     // ═══════════════════════════════════════════════════════════════
+    // SIGNED PAPER AGREEMENTS — admin only. Photos/scans of the stamp-paper
+    // agreement Shiv signs with the owner. Stored in the private
+    // host-verification bucket; hosts never see them (no host API reads this).
+    //   'paper-copy-list'       { stayId }            → { copies: [{id, url, signed_on, note, uploaded_at}], online }
+    //   'paper-copy-upload-url' { stayId, ext }       → one-time upload link
+    //   'paper-copy-save'       { stayId, path, signedOn?, note? }
+    //   'paper-copy-delete'     { id }
+    // ═══════════════════════════════════════════════════════════════
+    if (action === 'paper-copy-list' || action === 'paper-copy-upload-url' || action === 'paper-copy-save' || action === 'paper-copy-delete') {
+      const PAPER_EXT = ['jpg', 'png', 'webp', 'pdf'];
+      const stayId = parseInt(req.body.stayId);
+      if (action !== 'paper-copy-delete') {
+        const sr = await fetch(`${SUPABASE_URL}/rest/v1/stays?id=eq.${stayId || 0}&select=id`, { headers: svcHeaders });
+        if (!stayId || !(sr.ok && (await sr.json())[0])) { res.status(404).json({ error: 'Stay not found' }); return; }
+      }
+      if (action === 'paper-copy-list') {
+        const [pr, ar] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/host_paper_agreements?stay_id=eq.${stayId}&select=id,file_ref,signed_on,note,uploaded_at,uploaded_by&order=uploaded_at.asc`, { headers: svcHeaders }),
+          fetch(`${SUPABASE_URL}/rest/v1/host_agreements?stay_id=eq.${stayId}&select=agreement_no,signed_name,signed_at`, { headers: svcHeaders }),
+        ]);
+        if (!pr.ok) { res.status(400).json({ error: 'Run supabase/host-paper-agreements.sql first' }); return; }
+        const copies = await pr.json();
+        await Promise.all(copies.map(async c => { c.url = await signStorageRef(c.file_ref, svcHeaders); c.pdf = /\.pdf$/i.test(c.file_ref); delete c.file_ref; }));
+        res.status(200).json({ success: true, copies, online: ar.ok ? ((await ar.json())[0] || null) : null });
+        return;
+      }
+      if (action === 'paper-copy-upload-url') {
+        const ext = String(req.body.ext || '').toLowerCase().replace('jpeg', 'jpg');
+        if (!PAPER_EXT.includes(ext)) { res.status(400).json({ error: 'Choose a photo (JPG, PNG) or a PDF' }); return; }
+        const path = `paper-${stayId}-${require('crypto').randomBytes(8).toString('hex')}.${ext}`;
+        const r = await fetch(`${SUPABASE_URL}/storage/v1/object/upload/sign/host-verification/${path}`, { method: 'POST', headers: svcHeaders, body: '{}' });
+        const j = r.ok ? await r.json().catch(() => ({})) : {};
+        const token = (String(j.url || j.signedURL || '').match(/[?&]token=([^&]+)/) || [])[1] || j.token;
+        if (!token) { res.status(500).json({ error: 'Could not start the upload — please try again' }); return; }
+        res.status(200).json({ success: true, path, token: decodeURIComponent(token) });
+        return;
+      }
+      if (action === 'paper-copy-save') {
+        const m = String(req.body.path || '').match(/^(paper-(\d+)-[a-f0-9]{16}\.(jpg|png|webp|pdf))$/);
+        if (!m || parseInt(m[2]) !== stayId) { res.status(400).json({ error: 'The upload did not arrive — please try again' }); return; }
+        const signedOn = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.signedOn || '')) ? req.body.signedOn : null;
+        const note = typeof req.body.note === 'string' ? req.body.note.trim().slice(0, 300) || null : null;
+        const ins = await fetch(`${SUPABASE_URL}/rest/v1/host_paper_agreements`, {
+          method: 'POST', headers: { ...svcHeaders, Prefer: 'return=minimal' },
+          body: JSON.stringify({ stay_id: stayId, file_ref: `host-verification/${m[1]}`, signed_on: signedOn, note, uploaded_by: user.email || null }),
+        });
+        if (!ins.ok) { res.status(400).json({ error: 'Could not save: ' + await ins.text() }); return; }
+        res.status(200).json({ success: true });
+        return;
+      }
+      // paper-copy-delete
+      const id = parseInt(req.body.id);
+      const gr = await fetch(`${SUPABASE_URL}/rest/v1/host_paper_agreements?id=eq.${id || 0}&select=id,file_ref`, { headers: svcHeaders });
+      const row = gr.ok ? (await gr.json())[0] : null;
+      if (!row) { res.status(404).json({ error: 'Already removed' }); return; }
+      const ref = parseStorageRef(row.file_ref);
+      if (ref) await fetch(`${SUPABASE_URL}/storage/v1/object/${ref.bucket}`, { method: 'DELETE', headers: svcHeaders, body: JSON.stringify({ prefixes: [ref.path] }) }).catch(() => {});
+      const del = await fetch(`${SUPABASE_URL}/rest/v1/host_paper_agreements?id=eq.${id}`, { method: 'DELETE', headers: svcHeaders });
+      if (!del.ok) { res.status(400).json({ error: 'Could not remove: ' + await del.text() }); return; }
+      res.status(200).json({ success: true });
+      return;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
     // ADMIN CONTROL — runs with the service key, so it works on every
     // row no matter what the database's row rules say. Admin only.
     // ═══════════════════════════════════════════════════════════════
 
     // action: 'stays-list' — every stay, including hidden / paused ones
     if (action === 'stays-list') {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/stays?select=*&order=id.asc`, { headers: svcHeaders });
+      const [r, pr, ar] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/stays?select=*&order=id.asc`, { headers: svcHeaders }),
+        fetch(`${SUPABASE_URL}/rest/v1/host_paper_agreements?select=stay_id`, { headers: svcHeaders }).catch(() => null),
+        fetch(`${SUPABASE_URL}/rest/v1/host_agreements?select=stay_id`, { headers: svcHeaders }).catch(() => null),
+      ]);
       if (!r.ok) { res.status(400).json({ error: 'Could not load stays: ' + await r.text() }); return; }
-      res.status(200).json({ success: true, stays: await r.json() });
+      const paper = pr && pr.ok ? await pr.json() : [], online = ar && ar.ok ? await ar.json() : [];
+      const stays = (await r.json()).map(s => Object.assign(s, {
+        paper_copies: paper.filter(p => p.stay_id === s.id).length,
+        online_signed: online.some(a => a.stay_id === s.id),
+      }));
+      res.status(200).json({ success: true, stays });
       return;
     }
 
