@@ -23,6 +23,7 @@
 const crypto = require('crypto');
 const { sendEmail } = require('./email');
 const { isAdminEmail, notifyEmail } = require('./admin');
+const rooms = require('./rooms');
 
 const SITE = 'https://paharipath.in';
 const REQUEST_HOURS = 24; // decided Oct 2026: hosts get 24h to answer a request
@@ -147,6 +148,7 @@ function summary(b, stay, role) {
   const out = {
     ref: b.id, status: b.status, stay_name: b.stay_name, dates: b.dates, checkin_date: b.checkin_date, checkout_date: b.checkout_date,
     nights: b.nights, guests: b.guests, amount: b.amount, guest: b.guest, payment_status: b.payment_status,
+    room_name: b.room_name || null, room_count: b.room_count || 1,
     request_expires_at: b.request_expires_at || null, decline_reason: b.decline_reason || null,
   };
   if (confirmed && role !== 'guest') out.guest_phone = b.guest_phone;
@@ -166,7 +168,8 @@ const wrap = (title, html) => `<div style="font-family:sans-serif;max-width:520p
 const btn = (href, label) => `<p style="margin:18px 0"><a href="${href}" style="background:#2d5a3d;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
 const guestChatLink = b => `${SITE}/?chat=${encodeURIComponent(b.id)}&t=${encodeURIComponent(chatToken(b.id))}`;
 const hostLink = `${SITE}/host-login`;
-const details = b => `<p style="font-size:14px;line-height:1.6"><b>${esc(b.stay_name)}</b><br>${esc(b.dates || '')} · ${esc(b.nights || '—')} night(s) · ${esc(b.guests || 1)} guest(s)<br>Amount: ${esc(b.amount || '—')} — paid directly to the host or on arrival<br>Reference: ${esc(b.id)}</p>`;
+const roomLine = b => b.room_name ? `${esc(b.room_count > 1 ? b.room_count + ' × ' : '')}${esc(b.room_name)}<br>` : '';
+const details = b => `<p style="font-size:14px;line-height:1.6"><b>${esc(b.stay_name)}</b><br>${roomLine(b)}${esc(b.dates || '')} · ${esc(b.nights || '—')} night(s) · ${esc(b.guests || 1)} guest(s)<br>Amount: ${esc(b.amount || '—')} — paid directly to the host or on arrival<br>Reference: ${esc(b.id)}</p>`;
 
 async function mailNewRequest(b, stay, firstMessage) {
   const hostHtml = details(b) + `<p>Guest: <b>${esc(b.guest)}</b></p>` +
@@ -277,11 +280,18 @@ async function actionRespond(body, ctx, notify) {
 
   // Dates must still be free: no confirmed booking, live payment hold or host-blocked date overlaps.
   const [conf, blocked] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${b.stay_id}&id=neq.${encodeURIComponent(b.id)}&status=in.(confirmed,pending_payment)&checkin_date=lt.${b.checkout_date}&checkout_date=gt.${b.checkin_date}&select=id`, { headers }).then(r => r.json()),
+    fetch(`${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${b.stay_id}&id=neq.${encodeURIComponent(b.id)}&status=in.(confirmed,pending_payment)&checkin_date=lt.${b.checkout_date}&checkout_date=gt.${b.checkin_date}&select=${b.room_id ? 'id,room_id,room_count' : 'id'}`, { headers }).then(r => r.json()),
     fetch(`${SUPABASE_URL}/rest/v1/host_blocked_dates?stay_id=eq.${b.stay_id}&blocked_date=gte.${b.checkin_date}&blocked_date=lt.${b.checkout_date}&select=id`, { headers }).then(r => r.json()),
   ]);
-  if ((Array.isArray(conf) && conf.length) || (Array.isArray(blocked) && blocked.length)) {
-    return [409, { error: 'These dates are already booked or blocked in your calendar. Unblock them first, or decline this request.' }];
+  // Stays with room types: only full when every room of this type is taken.
+  const room = b.room_id ? (await rooms.getRooms(b.stay_id, headers, SUPABASE_URL)).find(r => String(r.id) === String(b.room_id)) : null;
+  if (!Array.isArray(conf)) return [500, { error: 'Could not check your calendar — please try again' }];
+  const confList = conf;
+  const full = room ? rooms.roomsLeft(room, confList) < (parseInt(b.room_count) || 1) : confList.length > 0;
+  if (full || (Array.isArray(blocked) && blocked.length)) {
+    return [409, { error: room
+      ? `All your ${room.name} rooms are already booked or blocked for these dates. Unblock them first, or decline this request.`
+      : 'These dates are already booked or blocked in your calendar. Unblock them first, or decline this request.' }];
   }
   const r = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(b.id)}&status=eq.requested`, {
     method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' },
@@ -294,7 +304,16 @@ async function actionRespond(body, ctx, notify) {
 
   // Other open requests for overlapping dates at this stay can no longer happen.
   const clash = await fetch(`${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${b.stay_id}&id=neq.${encodeURIComponent(b.id)}&status=eq.requested&checkin_date=lt.${b.checkout_date}&checkout_date=gt.${b.checkin_date}&select=*`, { headers }).then(x => x.json()).catch(() => []);
+  // With room types, only requests that no longer fit are closed (other room types stay open).
+  let held = null;
+  if (room) {
+    held = await fetch(`${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${b.stay_id}&status=in.(confirmed,pending_payment)&checkin_date=lt.${b.checkout_date}&checkout_date=gt.${b.checkin_date}&select=id,room_id,room_count`, { headers }).then(x => x.json()).catch(() => []);
+  }
   for (const other of Array.isArray(clash) ? clash : []) {
+    if (room && other.room_id) {
+      if (String(other.room_id) !== String(room.id)) continue;
+      if (rooms.roomsLeft(room, Array.isArray(held) ? held : []) >= (parseInt(other.room_count) || 1)) continue;
+    }
     const rr = await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(other.id)}&status=eq.requested`, {
       method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' },
       body: JSON.stringify({ status: 'declined', responded_at: now, decline_reason: 'These dates were just booked by another guest' }),

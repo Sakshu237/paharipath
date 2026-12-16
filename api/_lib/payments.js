@@ -75,10 +75,15 @@ async function confirmPaidBooking(booking, paymentId, paidPaise, headers, SUPABA
   // Make sure nobody else confirmed these dates in the meantime.
   {
     const clash = await fetch(
-      `${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${booking.stay_id}&status=eq.confirmed&id=neq.${encodeURIComponent(booking.id)}&checkin_date=lt.${booking.checkout_date}&checkout_date=gt.${booking.checkin_date}&select=id`,
+      `${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${booking.stay_id}&status=eq.confirmed&id=neq.${encodeURIComponent(booking.id)}&checkin_date=lt.${booking.checkout_date}&checkout_date=gt.${booking.checkin_date}&select=${booking.room_id ? 'id,room_id,room_count' : 'id'}`,
       { headers }
     ).then(r => r.json()).catch(() => []);
-    if (Array.isArray(clash) && clash.length) {
+    let taken = Array.isArray(clash) && clash.length > 0;
+    if (taken && booking.room_id) {
+      const rm = (await require('./rooms').getRooms(booking.stay_id, headers, SUPABASE_URL)).find(r => String(r.id) === String(booking.room_id));
+      taken = !rm || require('./rooms').roomsLeft(rm, clash) < (parseInt(booking.room_count) || 1);
+    }
+    if (taken) {
       let refundId = null;
       try { refundId = (await razorpay(`/payments/${paymentId}/refund`, 'POST', { amount: paidPaise, notes: { booking_ref: booking.id, reason: 'dates no longer available' } })).id; } catch (e) { console.error('auto-refund failed', e.message); }
       await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(booking.id)}`, {

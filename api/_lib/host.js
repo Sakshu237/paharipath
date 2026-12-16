@@ -156,7 +156,9 @@ async function actionDashboard(body, ctx) {
   const fields = 'id,guest,guest_phone,dates,checkin_date,checkout_date,nights,guests,amount,base_amount,status,payment_status,payout_status,payout_ref,paid_out_at,created_at,request_expires_at';
   // Bookings and reviews load together.
   const reviewsP = fetch(`${U}/rest/v1/stay_reviews?stay_id=eq.${stay.id}&select=*&order=created_at.desc&limit=50`, H).catch(() => ({ ok: false }));
-  let br = await fetch(`${U}/rest/v1/bookings?stay_id=eq.${stay.id}&status=in.(requested,confirmed,completed,declined,expired,cancelled,no_show)&select=${fields}&order=checkin_date.desc&limit=300`, H);
+  // Room columns first (room types — supabase/room-types.sql); fall back if not added yet.
+  let br = await fetch(`${U}/rest/v1/bookings?stay_id=eq.${stay.id}&status=in.(requested,confirmed,completed,declined,expired,cancelled,no_show)&select=${fields},room_name,room_count&order=checkin_date.desc&limit=300`, H);
+  if (!br.ok) br = await fetch(`${U}/rest/v1/bookings?stay_id=eq.${stay.id}&status=in.(requested,confirmed,completed,declined,expired,cancelled,no_show)&select=${fields}&order=checkin_date.desc&limit=300`, H);
   if (!br.ok) // older databases without the payout columns
     br = await fetch(`${U}/rest/v1/bookings?stay_id=eq.${stay.id}&status=in.(requested,confirmed,completed,declined,expired,cancelled,no_show)&select=id,guest,guest_phone,dates,checkin_date,checkout_date,nights,guests,amount,base_amount,status,payment_status,created_at,request_expires_at&order=checkin_date.desc&limit=300`, H);
   const bookings = (br.ok ? await br.json() : []).map(b => (b.status === 'confirmed' || b.status === 'completed') ? b : { ...b, guest_phone: null });

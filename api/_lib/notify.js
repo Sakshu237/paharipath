@@ -23,6 +23,9 @@ const wrap = (title, intro, rows, foot) => `
 const payLine = b => b.payment_status === 'paid' ? `Paid online (${b.amount || '—'})` : `Pay at the stay (${b.amount || '—'})`;
 
 // Looks up the stay's host email / name / phone with the service-role headers.
+// Room type line for stays with room types (Family Suite × 2 …).
+const roomRow = b => b.room_name ? [row('Room', (b.room_count > 1 ? b.room_count + ' × ' : '') + b.room_name)] : [];
+
 async function stayInfo(stayId, headers, SUPABASE_URL) {
   if (!stayId) return null;
   try {
@@ -35,7 +38,7 @@ async function stayInfo(stayId, headers, SUPABASE_URL) {
 async function guestConfirmed(b, stay) {
   if (!b.guest_email) return;
   const rows = [
-    row('Stay', b.stay_name), row('Dates', b.dates || '—'), row('Nights', b.nights || '—'), row('Guests', b.guests || 1),
+    row('Stay', b.stay_name), ...roomRow(b), row('Dates', b.dates || '—'), row('Nights', b.nights || '—'), row('Guests', b.guests || 1),
     row('Payment', payLine(b)), row('Reference', b.id),
     ...(stay && stay.address ? [row('Address', stay.address)] : []),
     ...(stay && stay.checkin_time ? [row('Check-in', stay.checkin_time)] : []),
@@ -50,7 +53,7 @@ async function guestConfirmed(b, stay) {
 async function hostNewBooking(b, stay) {
   if (!stay || !stay.host_email) return;
   const rows = [
-    row('Guest', b.guest), row('Guest phone', b.guest_phone), row('Dates', b.dates || '—'),
+    row('Guest', b.guest), row('Guest phone', b.guest_phone), ...roomRow(b), row('Dates', b.dates || '—'),
     row('Nights', b.nights || '—'), row('Guests', b.guests || 1), row('Payment', payLine(b)), row('Reference', b.id),
   ];
   const foot = `<p style="font-size:13px">Please WhatsApp the guest to welcome them and share directions. Your calendar on PahariPath already shows these dates as booked.</p>`;

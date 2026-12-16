@@ -37,6 +37,7 @@ const { cfg, publicCfg, razorpay, verifyCheckoutSignature, confirmPaidBooking, r
 const notify = require('./_lib/notify');
 const chat = require('./_lib/chat');
 const host = require('./_lib/host');
+const rooms = require('./_lib/rooms');
 const { verifyUnsubToken } = require('./_lib/retention');
 
 const SUPABASE_URL = 'https://fcrkfemeirmfhhxhomgw.supabase.co';
@@ -107,7 +108,16 @@ async function buildBookingRow(input, headers) {
   if (stay.status && stay.status !== 'active') return { error: 'This stay is not taking bookings right now', status: 409 };
   // A request needs a real host to answer it — stays without a host login are "coming soon".
   if (!stay.host_email) return { error: "This stay is coming soon and isn't taking bookings yet", status: 409 };
-  const pn = parseInt(stay.pn) || 0;
+  // Room types: if the stay has rooms, the guest must pick one and the price comes from it.
+  const stayRooms = await rooms.getRooms(stay.id, headers, SUPABASE_URL);
+  let room = null, room_count = 1;
+  if (stayRooms.length) {
+    room = stayRooms.find(r => String(r.id) === String(input.room_id));
+    if (!room) return { error: 'Please choose a room type', status: 400 };
+    room_count = Math.min(Math.max(parseInt(input.room_count) || 1, 1), 50);
+    if (room_count > (parseInt(room.room_count) || 1)) return { error: `This stay has only ${room.room_count} ${room.name}${room.room_count > 1 ? 's' : ''}`, status: 400 };
+  }
+  const pn = room ? rooms.roomPrice(room, checkin_date) : (parseInt(stay.pn) || 0);
   if (pn <= 0) return { error: 'This stay has no price set yet — please message us on WhatsApp to book', status: 409 };
 
   // Same formula as recalcBooking() in app.js: stay + GST (only when paying
@@ -117,13 +127,15 @@ async function buildBookingRow(input, headers) {
   const eco = input.eco === true && c.payOnline;
   const eco_amount = eco ? Math.min(Math.max(parseInt(input.eco_amount) || 0, 0), 5000) : 0;
   const eco_trees = eco ? Math.min(Math.max(parseInt(input.eco_trees) || 0, 0), 100) : 0;
-  const base = pn * nights;
+  const base = pn * nights * room_count;
   const gst = c.payOnline ? Math.round(c.gstRate * base) : 0;
   const total = base + gst + eco_amount;
 
   const guests = Math.min(Math.max(parseInt(input.guests) || 1, 1), 20);
-  const maxGuests = parseInt(stay.max_guests) || 0;
-  if (maxGuests && guests > maxGuests) return { error: `This stay takes up to ${maxGuests} guest${maxGuests > 1 ? 's' : ''}`, status: 400 };
+  const maxGuests = room ? (parseInt(room.max_guests) || 2) * room_count : (parseInt(stay.max_guests) || 0);
+  if (maxGuests && guests > maxGuests) return { error: room
+    ? `${room_count} ${room.name}${room_count > 1 ? 's take' : ' takes'} up to ${maxGuests} guest${maxGuests > 1 ? 's' : ''} — add another room`
+    : `This stay takes up to ${maxGuests} guest${maxGuests > 1 ? 's' : ''}`, status: 400 };
   const pledges_accepted = Math.min(Math.max(parseInt(input.pledges_accepted) || 0, 0), 4);
   const offbeat = (stay.type || '').toLowerCase().includes('village') || pn < 1500;
   const fmt = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -139,6 +151,7 @@ async function buildBookingRow(input, headers) {
       id, guest, guest_phone, guest_email,
       guest_photo_url: typeof input.guest_photo_url === 'string' && input.guest_photo_url.startsWith(SUPABASE_URL + '/storage/') ? input.guest_photo_url.slice(0, 500) : null,
       stay_id: stay.id, stay_name: stay.name,
+      ...(room ? { room_id: room.id, room_name: room.name, room_count } : {}),
       dates: fmt(checkin_date) + ' – ' + fmt(checkout_date),
       checkin_date, checkout_date, nights, guests,
       amount: '₹' + total.toLocaleString('en-IN'),
@@ -320,7 +333,7 @@ module.exports = async (req, res) => {
       {
         const [conflictRes, blockedRes] = await Promise.all([
           fetch(
-            `${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${encodeURIComponent(booking.stay_id)}&or=(status.eq.confirmed,and(status.eq.pending_payment,created_at.gt.${encodeURIComponent(holdSince)}))&checkin_date=lt.${encodeURIComponent(booking.checkout_date)}&checkout_date=gt.${encodeURIComponent(booking.checkin_date)}&select=id`,
+            `${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${encodeURIComponent(booking.stay_id)}&or=(status.eq.confirmed,and(status.eq.pending_payment,created_at.gt.${encodeURIComponent(holdSince)}))&checkin_date=lt.${encodeURIComponent(booking.checkout_date)}&checkout_date=gt.${encodeURIComponent(booking.checkin_date)}&select=${booking.room_id ? 'id,room_id,room_count' : 'id'}`,
             { headers }
           ),
           fetch(
@@ -329,7 +342,12 @@ module.exports = async (req, res) => {
           ),
         ]);
         const [conflicts, blocked] = await Promise.all([conflictRes.json(), blockedRes.json()]);
-        if ((Array.isArray(conflicts) && conflicts.length) || (Array.isArray(blocked) && blocked.length)) {
+        let taken = Array.isArray(conflicts) && conflicts.length > 0;
+        if (taken && booking.room_id) {
+          const rm = (await rooms.getRooms(booking.stay_id, headers, SUPABASE_URL)).find(r => String(r.id) === String(booking.room_id));
+          taken = !rm || rooms.roomsLeft(rm, conflicts) < (booking.room_count || 1);
+        }
+        if (taken || (Array.isArray(blocked) && blocked.length)) {
           res.status(409).json({ error: 'These dates were just booked or blocked by the host — please pick different dates, or message the host directly.' });
           return;
         }
