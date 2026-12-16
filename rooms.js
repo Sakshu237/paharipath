@@ -22,6 +22,12 @@
     const off = (r.offseason_months || []).map(Number).includes(m);
     return off && r.offseason_price ? parseInt(r.offseason_price) : parseInt(r.price);
   }
+  function totalFor(r, ci, co) {
+    if (!ci || !co || co <= ci) return priceFor(r, ci);
+    let t = 0, d = new Date(ci + 'T00:00:00Z'); const end = new Date(co + 'T00:00:00Z');
+    for (let i = 0; d < end && i < 60; i++) { t += priceFor(r, d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+    return t;
+  }
   const todayYMD = () => (typeof ppYMD === 'function' ? ppYMD(new Date()) : new Date().toISOString().slice(0, 10));
   const offLabel = r => {
     const ms = (r.offseason_months || []).map(Number).sort((a, b) => a - b);
@@ -136,24 +142,47 @@
     };
   }
 
+  // ── Rooms left for the chosen dates (from the server) ────────────────
+  let AVAIL = {}, availKey = '';
+  async function refreshAvail() {
+    const p = picked(); if (!p) return;
+    const ci = document.getElementById('ciD')?.value, co = document.getElementById('coD')?.value;
+    if (!ci || !co || co <= ci) return;
+    const key = p.s.id + ':' + ci + ':' + co; if (key === availKey) return; availKey = key;
+    try {
+      const d = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'room-availability', stay_id: p.s.id, checkin_date: ci, checkout_date: co }) }).then(r => r.json());
+      if (key !== availKey) return;
+      AVAIL = {}; (d.rooms || []).forEach(x => { AVAIL[x.id] = x.left; });
+    } catch (e) { AVAIL = {}; }
+    const s = p.s, box = document.getElementById('ppRoomPick');
+    // If the chosen room sold out, move to the first room that's free.
+    const cur = s._rooms.find(r => r.id === window._ppRoomId);
+    if (cur && AVAIL[cur.id] === 0) { const free = s._rooms.find(r => AVAIL[r.id] !== 0); if (free) { window._ppRoomId = free.id; window._ppRoomCount = 1; } }
+    if (box) box.outerHTML = pickerHTML(s);
+    syncPick(); recalcBooking(s.pn);
+  }
+  const leftOf = r => (AVAIL[r.id] === undefined ? parseInt(r.room_count) || 1 : AVAIL[r.id]);
+
   // ── Booking form: room + number of rooms ──────────────────────────────
   function picked() {
     const s = (() => { try { return curBooking; } catch (e) { return null; } })();
     if (!s || !s._rooms) return null;
     const room = s._rooms.find(r => r.id === window._ppRoomId) || s._rooms[0];
-    const count = Math.min(Math.max(parseInt(window._ppRoomCount) || 1, 1), parseInt(room.room_count) || 1);
+    const count = Math.min(Math.max(parseInt(window._ppRoomCount) || 1, 1), Math.max(leftOf(room), 1));
     return { s, room, count };
   }
 
   function pickerHTML(s) {
     const p = { room: s._rooms.find(r => r.id === window._ppRoomId) || s._rooms[0] };
-    const cnt = Math.min(parseInt(window._ppRoomCount) || 1, parseInt(p.room.room_count) || 1);
+    const maxN = Math.max(leftOf(p.room), 1);
+    const cnt = Math.min(parseInt(window._ppRoomCount) || 1, maxN);
+    const tag = r => { const l = leftOf(r); return l === 0 ? ' — SOLD OUT for these dates' : (l === 1 || (l <= 2 && l < (parseInt(r.room_count) || 1))) ? ` — only ${l} left` : ''; };
     return `<div id="ppRoomPick" style="background:#f8faf8;border:1.5px solid rgba(74,124,95,.2);border-radius:12px;padding:12px 14px;margin-bottom:14px">
       <div class="fg" style="margin-bottom:10px"><label>Room type</label>
         <select class="fi" id="ppRoomSel" onchange="ppRoomChange()">${s._rooms.map(r =>
-          `<option value="${r.id}" ${r.id === p.room.id ? 'selected' : ''}>${E(r.name)} — ${INR(priceFor(r, todayYMD()))}/night · up to ${E(r.max_guests)} guests</option>`).join('')}</select></div>
+          `<option value="${r.id}" ${r.id === p.room.id ? 'selected' : ''} ${leftOf(r) === 0 ? 'disabled' : ''}>${E(r.name)} — ${INR(priceFor(r, document.getElementById('ciD')?.value || todayYMD()))}/night · up to ${E(r.max_guests)} guests${tag(r)}</option>`).join('')}</select></div>
       <div class="fg" style="margin-bottom:0"><label>Number of rooms</label>
-        <select class="fi" id="ppRoomCnt" onchange="ppRoomChange()">${Array.from({ length: Math.min(parseInt(p.room.room_count) || 1, 10) }, (_, i) =>
+        <select class="fi" id="ppRoomCnt" onchange="ppRoomChange()">${Array.from({ length: Math.min(maxN, 10) }, (_, i) =>
           `<option value="${i + 1}" ${i + 1 === cnt ? 'selected' : ''}>${i + 1} room${i ? 's' : ''}</option>`).join('')}</select></div>
       <div id="ppRoomNote" style="font-size:11.5px;color:var(--stone);margin-top:8px"></div>
     </div>`;
@@ -211,14 +240,27 @@
     window.recalcBooking = function (pn) {
       const p = picked();
       if (!p) return orig.apply(this, arguments);
-      const ci = document.getElementById('ciD');
-      const per = priceFor(p.room, ci && ci.value);
-      const r = orig.call(this, per * p.count);
+      const ci = document.getElementById('ciD'), co = document.getElementById('coD');
+      // Too many guests for the rooms chosen → add rooms automatically (if free), like real booking sites.
+      const g = parseInt(document.getElementById('gGuests')?.value) || 1;
+      const per1 = parseInt(p.room.max_guests) || 2;
+      const need = Math.ceil(g / per1);
+      if (need > p.count && need <= leftOf(p.room)) {
+        window._ppRoomCount = need;
+        const box = document.getElementById('ppRoomPick'); if (box) box.outerHTML = pickerHTML(p.s);
+        syncPick(); return window.recalcBooking(pn);
+      }
+      setTimeout(refreshAvail, 0);
+      const nights = (typeof getNights === 'function' ? getNights() : 1) || 1;
+      const stayTotal = totalFor(p.room, ci && ci.value, co && co.value);
+      const per = Math.round(stayTotal / nights);
+      // app.js multiplies the price by the nights, so pass the average night (exact total when prices are flat).
+      const r = orig.call(this, (stayTotal * p.count) / nights);
       // Label the first line with the room, e.g. "Family Suite × 2 · ₹3,000 × 2 nights".
       const line = document.querySelector('#bookingBreakdown span');
       if (line) {
         const n = (typeof getNights === 'function' ? getNights() : 1) || 1;
-        line.textContent = `${p.room.name}${p.count > 1 ? ' × ' + p.count : ''} · ${INR(per)} × ${n} night${n !== 1 ? 's' : ''}`;
+        line.textContent = `${p.room.name}${p.count > 1 ? ' × ' + p.count : ''} · ${per * n === stayTotal ? INR(per) + ' × ' + n + ' night' + (n !== 1 ? 's' : '') : n + ' nights (season + off-season rates)'}`;
       }
       return r;
     };

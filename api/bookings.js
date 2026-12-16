@@ -117,6 +117,11 @@ async function buildBookingRow(input, headers) {
     room_count = Math.min(Math.max(parseInt(input.room_count) || 1, 1), 50);
     if (room_count > (parseInt(room.room_count) || 1)) return { error: `This stay has only ${room.room_count} ${room.name}${room.room_count > 1 ? 's' : ''}`, status: 400 };
   }
+  if (room) {
+    const av = await rooms.availability(stay.id, checkin_date, checkout_date, headers, SUPABASE_URL);
+    const left = (av.find(a => String(a.id) === String(room.id)) || {}).left;
+    if (left !== undefined && left < room_count) return { error: left ? `Only ${left} ${room.name} left for these dates` : `${room.name} is sold out for these dates — try another room or other dates`, status: 409 };
+  }
   const pn = room ? rooms.roomPrice(room, checkin_date) : (parseInt(stay.pn) || 0);
   if (pn <= 0) return { error: 'This stay has no price set yet — please message us on WhatsApp to book', status: 409 };
 
@@ -127,7 +132,7 @@ async function buildBookingRow(input, headers) {
   const eco = input.eco === true && c.payOnline;
   const eco_amount = eco ? Math.min(Math.max(parseInt(input.eco_amount) || 0, 0), 5000) : 0;
   const eco_trees = eco ? Math.min(Math.max(parseInt(input.eco_trees) || 0, 0), 100) : 0;
-  const base = pn * nights * room_count;
+  const base = room ? rooms.roomTotal(room, checkin_date, checkout_date) * room_count : pn * nights;
   const gst = c.payOnline ? Math.round(c.gstRate * base) : 0;
   const total = base + gst + eco_amount;
 
@@ -222,6 +227,17 @@ async function freeCancelHoursFor(phone, headers) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+  if ((req.body || {}).action === 'room-availability') {
+    // Public: rooms left per room type for a stay and dates (counts only, no guest data).
+    const b = req.body, sk = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const ci = String(b.checkin_date || ''), co = String(b.checkout_date || ''), id = parseInt(b.stay_id);
+    if (!sk || !id || !/^\d{4}-\d{2}-\d{2}$/.test(ci) || !/^\d{4}-\d{2}-\d{2}$/.test(co) || co <= ci) { res.status(400).json({ error: 'Bad request' }); return; }
+    try {
+      const rooms_ = await rooms.availability(id, ci, co, { apikey: sk, Authorization: `Bearer ${sk}` }, SUPABASE_URL);
+      res.status(200).json({ rooms: rooms_ });
+    } catch (e) { res.status(200).json({ rooms: [] }); }
     return;
   }
   if ((req.body || {}).action === 'config') {

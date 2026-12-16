@@ -29,4 +29,23 @@ function roomsLeft(room, others) {
   return Math.max((parseInt(room.room_count) || 1) - used, 0);
 }
 
-module.exports = { getRooms, roomPrice, roomsLeft };
+// Total for one room across the stay, pricing every night by its own month (like real booking sites:
+// a 28 Feb → 2 Mar stay pays off-season for Feb and season for Mar).
+function roomTotal(room, checkin, checkout) {
+  let total = 0, d = new Date(checkin + 'T00:00:00Z');
+  const end = new Date(checkout + 'T00:00:00Z');
+  for (let i = 0; d < end && i < 60; i++) { total += roomPrice(room, d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  return total;
+}
+
+// Rooms left per room type for a date range (confirmed bookings + live payment holds).
+async function availability(stayId, checkin, checkout, headers, SUPABASE_URL) {
+  const list = await getRooms(stayId, headers, SUPABASE_URL);
+  if (!list.length) return [];
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/bookings?stay_id=eq.${encodeURIComponent(stayId)}&status=in.(confirmed,pending_payment)&checkin_date=lt.${encodeURIComponent(checkout)}&checkout_date=gt.${encodeURIComponent(checkin)}&select=id,room_id,room_count`, { headers });
+  const held = r.ok ? await r.json() : null;
+  if (!Array.isArray(held)) return list.map(x => ({ id: x.id, left: parseInt(x.room_count) || 1 }));
+  return list.map(x => ({ id: x.id, left: roomsLeft(x, held) }));
+}
+
+module.exports = { getRooms, roomPrice, roomsLeft, roomTotal, availability };
