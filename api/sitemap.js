@@ -91,6 +91,7 @@ module.exports = async (req, res) => {
     { loc: 'https://paharipath.in/privacy-policy.html', priority: '0.3', freq: 'yearly', lastmod: LEGAL_LAST_REVISED },
     { loc: 'https://paharipath.in/terms-of-service.html', priority: '0.3', freq: 'yearly', lastmod: LEGAL_LAST_REVISED },
     { loc: 'https://paharipath.in/refund-policy.html', priority: '0.3', freq: 'yearly', lastmod: LEGAL_LAST_REVISED },
+    { loc: 'https://paharipath.in/host-agreement.html', priority: '0.3', freq: 'yearly', lastmod: '2026-12-16' },
     ...places.map(p => ({
       loc: `https://paharipath.in/destination/${p.slug}`,
       priority: '0.8',
