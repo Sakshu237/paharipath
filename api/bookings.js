@@ -503,7 +503,7 @@ module.exports = async (req, res) => {
       const key = `${isWrite ? 'bk-host-w' : 'bk-host-r'}:${ip}`, max = isWrite ? 60 : 200;
       const countP = countRecentAttempts(key, headers).catch(() => 0);
       const logP = logAttempt(key, headers).catch(() => {});
-      const run = () => host.ACTIONS[action](req.body || {}, { headers, SUPABASE_URL, SUPABASE_ANON });
+      const run = () => host.ACTIONS[action](req.body || {}, { headers, SUPABASE_URL, SUPABASE_ANON, ip, ua: String(req.headers['user-agent'] || '').slice(0, 300) });
       let result;
       if (isWrite) {
         if ((await countP) >= max) { await logP; res.status(429).json({ error: 'Too many requests — please wait a few minutes and try again.' }); return; }

@@ -350,7 +350,7 @@
     const row = x => `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f3f1">
       <div style="width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;${x.done ? 'background:#1e6b3c;color:#fff' : 'background:#f1f3f1;color:var(--stone)'}">${x.done ? '✓' : ''}</div>
       <div style="flex:1;font-size:13.5px;color:${x.done ? 'var(--stone)' : 'var(--ink)'};${x.done ? 'text-decoration:line-through' : ''}">${E(x.label)}${x.who === 'pahari' && !x.done ? '<div style="font-size:11.5px;color:#a8710a;text-decoration:none">PahariPath does this — usually within a day</div>' : ''}</div>
-      ${!x.done && go[x.key] ? btn(x.key === 'agreement' ? 'Read & accept' : ['registration', 'idproof', 'payout', 'address'].includes(x.key) ? 'Add' : 'Do it', go[x.key], 'plain', 'padding:7px 12px;min-height:34px;font-size:12.5px') : ''}</div>`;
+      ${!x.done && go[x.key] ? btn(x.key === 'agreement' ? 'Read & sign' : ['registration', 'idproof', 'payout', 'address'].includes(x.key) ? 'Add' : 'Do it', go[x.key], 'plain', 'padding:7px 12px;min-height:34px;font-size:12.5px') : ''}${x.done && x.key === 'agreement' ? btn('View copy', 'hjViewAgreement()', 'plain', 'padding:7px 12px;min-height:34px;font-size:12.5px') : ''}</div>`;
     content().innerHTML = title('🚀 Set up ' + E(s.name), 'You\'re approved! Finish these steps and tap <b>Go live</b> — travellers can then find your stay and send requests. Your listing stays hidden until then.') +
       card(`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><div style="font-weight:700;color:var(--pine)">${done} of ${list.length} done</div><div style="font-size:12px;color:var(--stone)">${pct}%</div></div>
         <div style="height:8px;background:#eef1ee;border-radius:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--pine);border-radius:6px"></div></div>
@@ -388,15 +388,39 @@
       <div style="font-size:12px;color:var(--stone);margin-bottom:14px">For ${E(s.name)}</div>
       ${pts.map(([h, t]) => `<div style="padding:9px 0;border-bottom:1px solid #f1f3f1"><div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px">${h}</div><div style="font-size:12.5px;color:#4a564d;line-height:1.6">${t}</div></div>`).join('')}
       <p style="font-size:12px;color:var(--stone);margin:12px 0">This is a summary. Read the full <a href="/host-agreement.html" target="_blank" rel="noopener" style="color:var(--pine)">Homestay Partner Agreement</a> (English &amp; हिंदी) and the <a href="/terms-of-service.html" target="_blank" rel="noopener" style="color:var(--pine)">Terms of Service</a>. Your signed copy is the one that applies.</p>
-      <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="hjAgree" style="width:17px;height:17px;margin-top:2px"/> I have read and accept the host agreement.</label>
-      ${btn('Accept', 'hjAcceptAgreement()', 'main', 'width:100%')}`, { width: 520 });
+      <div style="background:#f6f9f7;border-radius:12px;padding:12px 14px;margin:6px 0 14px">
+        <div style="font-size:13px;font-weight:700;color:var(--pine);margin-bottom:4px">✍️ Sign online</div>
+        <div style="font-size:12px;color:var(--stone);margin-bottom:10px;line-height:1.55">Your agreement is filled in automatically from your listing — homestay name, address, registration, rooms and rates. Add the few details below, then sign by typing your full name. We email you a copy.</div>
+        ${fld("Father's / husband's name *", '<input class="fi" id="hjAgRel" maxlength="100" autocomplete="off"/>')}
+        ${fld('Your home address *', `<textarea class="fi" id="hjAgAddr" rows="2" maxlength="300" placeholder="House / village, tehsil, district, PIN">${E(s.address || '')}</textarea>`, s.address ? 'Filled with your homestay address — change it if you live somewhere else.' : '')}
+        ${fld('HP homestay registration valid until', '<input class="fi" type="date" id="hjAgValid"/>', 'From your registration certificate (optional).')}
+        <div class="fg"><label>Cancellation policy for guests *</label>
+          ${[['flexible', 'Flexible', 'Full refund up to 2 days before check-in; no refund after that.'],
+             ['moderate', 'Moderate', 'Full refund up to 7 days before; 50% refund 2–7 days before; no refund after that.'],
+             ['strict', 'Strict', '50% refund up to 14 days before; no refund after that.']]
+            .map(([v, l, d]) => `<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin:6px 0;cursor:pointer"><input type="radio" name="hjAgCan" value="${v}" style="margin-top:3px"/><span><b>${l}</b> — ${d}</span></label>`).join('')}
+        </div>
+        ${fld('Sign: type your full name *', '<input class="fi" id="hjAgName" maxlength="100" autocomplete="name" placeholder="e.g. Ramesh Kumar Thakur"/>', 'Typing your name here is your signature on this agreement.')}
+      </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="hjAgree" style="width:17px;height:17px;margin-top:2px"/> I have read the full Homestay Partner Agreement and agree to it. The details above are true.</label>
+      ${btn('Sign & accept', 'hjAcceptAgreement()', 'main', 'width:100%')}`, { width: 520 });
   };
   window.hjAcceptAgreement = async function () {
+    const v = id => (document.getElementById(id)?.value || '').trim();
+    const can = document.querySelector('input[name="hjAgCan"]:checked')?.value || '';
+    if (v('hjAgRel').length < 3) return toast("Add your father's or husband's name");
+    if (v('hjAgAddr').length < 10) return toast('Add your full home address');
+    if (!can) return toast('Pick a cancellation policy');
+    if (v('hjAgName').length < 3) return toast('Type your full name to sign');
     if (!document.getElementById('hjAgree')?.checked) return toast('Please tick the box first');
-    const d = await api('host-setup', { stayId: stay().id, step: 'agree', accept: true });
+    const d = await api('host-setup', {
+      stayId: stay().id, step: 'agree', accept: true,
+      signedName: v('hjAgName'), relationName: v('hjAgRel'), ownerAddress: v('hjAgAddr'), regValidUntil: v('hjAgValid'), cancellation: can,
+    });
     if (d.error) return toast(d.error);
-    replaceStay(d.stay); closeModal(); toast('Agreement accepted ✓'); hTab('overview');
+    replaceStay(d.stay); closeModal(); toast('Agreement signed ✓ — a copy is on its way to your email'); hTab('overview');
   };
+  window.hjViewAgreement = function (id) { window.open('/host-agreement.html?stay=' + parseInt(id || (stay() && stay().id)), '_blank', 'noopener'); };
 
   // ── 3a+. PAPERS & PAYOUT (short applications collect these in Setup) ──
   const docExt = b => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[b.type] || '');
@@ -703,7 +727,7 @@
     const row = b => `<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f1f3f1;flex-wrap:wrap"><div style="min-width:170px;flex:1"><div style="font-size:13.5px;font-weight:600">${E(b.guest)} <span style="font-weight:400;color:var(--stone);font-size:12px">· ${fmtD(b.checkin_date)} → ${fmtD(b.checkout_date)}</span></div><div style="font-size:12px;margin-top:2px">${how(b)}</div></div><div style="font-weight:700;color:var(--pine)">${inr(hostAmt(b))}</div></div>`;
     content().innerHTML = title('💰 Earnings', 'The stay price of your confirmed bookings. GST or booking fees paid by guests are not included.') +
       `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px">${stat(inr(sum(mon)), 'Stays starting this month')}${stat(inr(sum(earned)), 'Earned (guests have left)')}${stat(inr(sum(upcoming)), 'Coming up')}</div>` +
-      card(label('Fees') + `<div style="font-size:13px;line-height:1.7;color:var(--ink)">🤝 <b>No PahariPath fee for hosts until ${FREE_UNTIL}.</b> The full stay price is yours.<br>From ${FEE_START}: 10% of the room rate on completed bookings — 8% for founding hosts (signed by 28 Feb 2027), locked until 28 Feb 2028. <a href="/host-agreement.html" target="_blank" rel="noopener" style="color:var(--pine)">Host agreement</a></div>`, 'background:#f6f9f7') +
+      card(label('Fees') + `<div style="font-size:13px;line-height:1.7;color:var(--ink)">🤝 <b>No PahariPath fee for hosts until ${FREE_UNTIL}.</b> The full stay price is yours.<br>From ${FEE_START}: 10% of the room rate on completed bookings — 8% for founding hosts (signed by 28 Feb 2027), locked until 28 Feb 2028. <a href="#" onclick="hjViewAgreement();return false;" style="color:var(--pine)">My signed agreement</a></div>`, 'background:#f6f9f7') +
       card(label('Coming up') + (upcoming.length ? upcoming.sort((a, b) => a.checkin_date.localeCompare(b.checkin_date)).map(row).join('') : '<div style="font-size:13px;color:var(--stone)">No confirmed stays coming up.</div>')) +
       card(label('Earned') + (earned.length ? earned.map(row).join('') : '<div style="font-size:13px;color:var(--stone)">Nothing yet — your first guest is on the way!</div>')) +
       `<p style="font-size:12px;color:var(--stone)">To change your payout account (UPI or bank), write to <a href="mailto:hello@paharipath.in?subject=Payout%20account" style="color:var(--pine)">hello@paharipath.in</a> from your host email.</p>`;
@@ -890,7 +914,7 @@
       const wa = s.host_phone ? `https://wa.me/91${String(s.host_phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent('Namaste! This is PahariPath. Your listing ' + s.name + ' is approved — log in at paharipath.in/host-login and finish the Setup tab to go live. Need help? Just reply here.')}` : '';
       return `<div class="adm-panel" style="margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><div style="font-size:15px;font-weight:700">${E(s.name)} <span style="font-weight:400;color:var(--stone);font-size:12px">— ${E(s.loc)}</span></div><div style="font-size:12px;color:var(--stone)">${E(s.host_email || '')} · status: ${E(s.status)}${s.setup_pending ? ` · setup ${done}/${s.checklist.length}` : ''}</div></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">${wa ? `<a class="ab" href="${wa}" target="_blank" rel="noopener" style="font-size:11px;padding:5px 10px;text-decoration:none;background:#1e7a45;color:#fff">WhatsApp host</a>` : ''}${s.setup_pending ? `<button class="ab ab-p" style="font-size:11px;padding:5px 10px" onclick="hjForceLive(${s.id})">Make live now</button>` : ''}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${wa ? `<a class="ab" href="${wa}" target="_blank" rel="noopener" style="font-size:11px;padding:5px 10px;text-decoration:none;background:#1e7a45;color:#fff">WhatsApp host</a>` : ''}${(s.checklist || []).some(x => x.key === 'agreement' && x.done) ? `<a class="ab" href="/host-agreement.html?stay=${parseInt(s.id)}" target="_blank" rel="noopener" style="font-size:11px;padding:5px 10px;text-decoration:none">📄 Agreement</a>` : ''}${s.setup_pending ? `<button class="ab ab-p" style="font-size:11px;padding:5px 10px" onclick="hjForceLive(${s.id})">Make live now</button>` : ''}</div></div>
         ${s.setup_pending ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${s.checklist.map(x => `<span style="font-size:11px;padding:3px 8px;border-radius:10px;${x.done ? 'background:#e6f4ec;color:#1e6b3c' : 'background:#fdf1de;color:#8a5a06'}">${x.done ? '✓' : '○'} ${E(x.key)}</span>`).join('')}</div>` : ''}
         ${s.v2 && s.setup_pending ? `<div style="font-size:12.5px;line-height:1.8;background:#f6f9f7;border-radius:10px;padding:10px 12px;margin:10px 0">
           <div><b style="color:var(--stone)">Address:</b> ${E(s.address || '—')}</div>

@@ -18,7 +18,7 @@
 //     and payout details — and PahariPath must check the documents before go-live.
 
 const { sendEmail } = require('./email');
-const { notifyEmail } = require('./admin');
+const { notifyEmail, isAdminEmail } = require('./admin');
 const { award, addBadge } = require('./points');
 
 const SITE = 'https://paharipath.in';
@@ -280,6 +280,124 @@ async function actionPhotos(body, ctx) {
   return [200, { success: true, stay: hostView(out.stay) }];
 }
 
+// ── Host partner agreement (online, auto-filled) ─────────────────────────────
+// The signed text is the Homestay Partner Agreement, version 2026-12-13
+// (public page: /host-agreement.html). On acceptance we freeze every detail that
+// fills the agreement's blanks, so the copy never changes later even if the listing does.
+const AGREEMENT_VERSION = '2026-12-13';
+const FOUNDING_LAST_DAY = '2027-02-28';
+const CANCEL_POLICIES = ['flexible', 'moderate', 'strict'];
+
+async function buildAgreementDetails(stay, email, ctx, extra) {
+  const U = ctx.SUPABASE_URL, h = ctx.headers;
+  const j = url => fetch(url, { headers: h }).then(r => (r.ok ? r.json() : [])).catch(() => []);
+  const [apps, rooms] = await Promise.all([
+    j(`${U}/rest/v1/partner_applications?email=eq.${encodeURIComponent(email)}&status=eq.approved&select=owner_name,phone,location,property_name&order=reviewed_at.desc&limit=1`),
+    j(`${U}/rest/v1/stay_rooms?stay_id=eq.${parseInt(stay.id)}&active=eq.true&select=name,price,offseason_price,offseason_months,max_guests,room_count&order=sort.asc,id.asc`),
+  ]);
+  const app = apps[0] || {};
+  return {
+    owner_name: extra.signedName,
+    relation_name: extra.relationName,
+    owner_phone: String(stay.host_phone || app.phone || ''),
+    owner_email: email,
+    owner_address: extra.ownerAddress,
+    homestay_name: stay.name || app.property_name || '',
+    homestay_address: String(stay.address || '').trim() || stay.loc || app.location || '',
+    map_url: stay.map_url || '',
+    registration_no: stay.registration_no || '',
+    registration_valid_until: extra.regValidUntil || '',
+    rooms: stay.rooms || null,
+    max_guests: stay.max_guests || null,
+    price: stay.price || '',
+    room_types: (Array.isArray(rooms) ? rooms : []).map(r => ({
+      name: r.name, price: r.price, offseason_price: r.offseason_price || null,
+      offseason_months: Array.isArray(r.offseason_months) ? r.offseason_months : [], max_guests: r.max_guests, room_count: r.room_count,
+    })),
+    checkin_time: stay.checkin_time || '',
+    checkout_time: stay.checkout_time || '',
+    house_rules: stay.house_rules || '',
+    cancellation_policy: extra.cancellation,
+  };
+}
+
+async function signAgreement(body, stay, email, ctx, now) {
+  const signedName = clip(body.signedName, 100).replace(/\s+/g, ' ');
+  const relationName = clip(body.relationName, 100).replace(/\s+/g, ' ');
+  const ownerAddress = clip(body.ownerAddress, 300);
+  const regValidUntil = /^\d{4}-\d{2}-\d{2}$/.test(String(body.regValidUntil || '')) ? body.regValidUntil : '';
+  const cancellation = CANCEL_POLICIES.includes(body.cancellation) ? body.cancellation : '';
+  if (signedName.length < 3) return { error: 'Type your full name to sign' };
+  if (relationName.length < 3) return { error: "Add your father's or husband's name" };
+  if (ownerAddress.length < 10) return { error: 'Add your full home address' };
+  if (!cancellation) return { error: 'Pick a cancellation policy' };
+
+  const U = ctx.SUPABASE_URL, h = ctx.headers;
+  const existing = await fetch(`${U}/rest/v1/host_agreements?stay_id=eq.${parseInt(stay.id)}&select=agreement_no&limit=1`, { headers: h })
+    .then(r => (r.ok ? r.json() : null)).catch(() => null);
+  if (existing === null) return { error: 'The database needs a one-time update (host-agreements.sql) — please tell PahariPath' };
+  if (existing[0]) return { agreement_no: existing[0].agreement_no };
+
+  const details = await buildAgreementDetails(stay, email, ctx, { signedName, relationName, ownerAddress, regValidUntil, cancellation });
+  const istDate = new Date(Date.parse(now) + 330 * 60 * 1000).toISOString().slice(0, 10);
+  details.founding_host = istDate <= FOUNDING_LAST_DAY;
+  details.signed_date_ist = istDate;
+  const agreementNo = `PP-HS-${istDate.slice(0, 4)}${istDate.slice(5, 7)}-${String(parseInt(stay.id)).padStart(4, '0')}`;
+  const row = {
+    agreement_no: agreementNo, stay_id: parseInt(stay.id), host_email: email, version: AGREEMENT_VERSION,
+    details, signed_name: signedName, signed_at: now, signed_ip: ctx.ip || null, user_agent: ctx.ua || null,
+  };
+  const ins = await fetch(`${U}/rest/v1/host_agreements`, { method: 'POST', headers: { ...h, Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+  if (!ins.ok) {
+    const t = await ins.text();
+    console.error('host agreement insert failed', t);
+    return { error: /duplicate|unique/i.test(t) ? 'This agreement is already signed' : 'Could not save your signature — please try again' };
+  }
+
+  const copyUrl = `${SITE}/host-agreement.html?stay=${parseInt(stay.id)}`;
+  const rate = details.founding_host ? '8% (Founding Host, locked until 28 Feb 2028)' : '10%';
+  const sum = `<table style="border-collapse:collapse;font-size:14px;margin:12px 0">
+      ${[['Agreement no.', agreementNo], ['Homestay', details.homestay_name], ['Owner', `${signedName} (${relationName})`],
+         ['Signed online', `${istDate} · typed name "${signedName}"`], ['Host fee', `0% until 28 Feb 2027, then ${rate} of the room rate`],
+         ['Cancellation policy', cancellation[0].toUpperCase() + cancellation.slice(1)]]
+        .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${esc(k)}</td><td style="padding:4px 0;font-weight:600">${esc(v)}</td></tr>`).join('')}
+    </table>`;
+  await sendEmail({
+    to: email,
+    subject: `Your PahariPath partner agreement — ${agreementNo}`,
+    html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px">
+      <h2 style="color:#2d5a3d">Thank you for signing, ${esc(signedName)} 🙏</h2>
+      <p>You accepted the PahariPath Homestay Partner Agreement for <b>${esc(details.homestay_name)}</b>. Keep this email for your records.</p>${sum}
+      <p><a href="${copyUrl}" style="display:inline-block;background:#2d5a3d;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">View or print your filled agreement</a></p>
+      <p style="font-size:12px;color:#666">Log in to your host dashboard on this device first if the link asks you to. Questions: hello@paharipath.in</p></div>`,
+  });
+  await sendEmail({
+    to: notifyEmail(),
+    subject: `📄 Agreement signed: ${details.homestay_name} (${agreementNo})`,
+    html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px"><p><b>${esc(details.homestay_name)}</b> signed the host agreement online.</p>${sum}
+      <p>${esc(email)} · ${esc(details.owner_phone)}</p><p><a href="${copyUrl}">Open the filled agreement</a> (log in as admin first)</p></div>`,
+  });
+  return { agreement_no: agreementNo };
+}
+
+// 'host-agreement-copy' — the signed, filled agreement for one stay. The host of that stay or an admin.
+async function actionAgreementCopy(body, ctx) {
+  const email = await sessionEmail(body.access_token, ctx.SUPABASE_URL, ctx.SUPABASE_ANON);
+  if (!email) return [403, { error: 'Please log in to your host dashboard first' }];
+  const id = parseInt(body.stayId);
+  if (!id) return [400, { error: 'Missing stay' }];
+  const U = ctx.SUPABASE_URL, h = ctx.headers;
+  const [stays, rows] = await Promise.all([
+    fetch(`${U}/rest/v1/stays?id=eq.${id}&select=id,name,host_email,host_agreed_at`, { headers: h }).then(r => (r.ok ? r.json() : [])).catch(() => []),
+    fetch(`${U}/rest/v1/host_agreements?stay_id=eq.${id}&select=agreement_no,version,details,signed_name,signed_at`, { headers: h }).then(r => (r.ok ? r.json() : [])).catch(() => []),
+  ]);
+  const stay = stays[0];
+  if (!stay) return [404, { error: 'Listing not found' }];
+  if (String(stay.host_email || '').toLowerCase() !== email && !isAdminEmail(email)) return [403, { error: 'This is not your listing' }];
+  if (!rows[0]) return [404, { error: stay.host_agreed_at ? 'This listing accepted the agreement before online copies started. Ask PahariPath for a copy.' : 'The agreement for this listing has not been signed yet.' }];
+  return [200, { success: true, agreement: rows[0] }];
+}
+
 // 'host-setup' — step: 'agree' | 'calendar' | 'go-live'
 async function actionSetup(body, ctx) {
   const a = await authOwnStay(body, ctx);
@@ -289,6 +407,8 @@ async function actionSetup(body, ctx) {
   let patch;
   if (body.step === 'agree') {
     if (body.accept !== true) return [400, { error: 'Please tick the box to accept the host agreement' }];
+    const signed = await signAgreement(body, stay, email, ctx, now);
+    if (signed.error) return [400, { error: signed.error }];
     patch = { host_agreed_at: now };
   } else if (body.step === 'calendar') {
     patch = { setup_steps: { ...stepsOf(stay), calendar_checked_at: now } };
@@ -472,6 +592,7 @@ const ACTIONS = {
   'host-listing': actionListing,
   'host-photos': actionPhotos,
   'host-setup': actionSetup,
+  'host-agreement-copy': actionAgreementCopy,
   'host-docs': actionDocs,
   'host-payout': actionPayout,
   'host-rate-guest': actionRateGuest,

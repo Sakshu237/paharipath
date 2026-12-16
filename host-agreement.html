@@ -27,6 +27,10 @@
   .bar button.on{background:#1a3d2b;color:#fff}
   .note{font-family:sans-serif;font-size:13px;background:#eef3ef;border-radius:10px;padding:10px 14px;margin:14px 0;color:#2c3d31}
   .links{font-family:sans-serif;font-size:13px;margin-top:40px;color:#6b7c6e}
+  .signed{font-family:sans-serif;font-size:13.5px;background:#e6f4ec;border:1px solid #b9dcc6;border-radius:10px;padding:12px 14px;margin:14px 0;color:#1e4d33;line-height:1.6}
+  .signed.err{background:#fff8e6;border-color:#e8d39a;color:#6b5311}
+  .filled{font-family:sans-serif;color:#0f3d26;font-weight:600}
+  .loading{font-family:sans-serif;text-align:center;color:#6b7c6e;font-size:13px;margin:10px 0}
   [data-lang]{display:none}
   body.en [data-lang=en],body.hi [data-lang=hi]{display:block}
   @media print{.back,.bar,.note,.links{display:none!important}body{background:#fff;padding:0}}
@@ -45,31 +49,32 @@
 <h1>PahariPath</h1>
 <p class="sub">HOMESTAY PARTNER AGREEMENT</p>
 <p class="tag">Responsible travel · Offbeat Himachal Pradesh</p>
-<p class="note">This is the standard agreement every PahariPath homestay partner signs. Your signed copy, with your rooms and rates filled in, is the one that applies to you. Questions? <a href="mailto:hello@paharipath.in">hello@paharipath.in</a></p>
-<p style="text-align:center;color:#777;font-family:sans-serif;font-size:13px">Agreement No. PP-HS-________</p>
+<div class="signed" data-signed hidden></div>
+<p class="note std">This is the standard agreement every PahariPath homestay partner signs. Your signed copy, with your rooms and rates filled in, is the one that applies to you. Questions? <a href="mailto:hello@paharipath.in">hello@paharipath.in</a></p>
+<p style="text-align:center;color:#777;font-family:sans-serif;font-size:13px">Agreement No. <span data-f="agreement_no">PP-HS-________</span></p>
 <hr>
 <p class="intro">Welcome to the PahariPath family. We bring thoughtful travellers to the quieter corners of Himachal, and homes like yours are the heart of that journey. This agreement sets out, simply and fairly, how we will work together.</p>
 
 <h2>Parties and property</h2>
-<p>This Homestay Partner Agreement ("Agreement") is made at ____________ on ____ / ____ / 20____ between:</p>
+<p data-f="made_en">This Homestay Partner Agreement ("Agreement") is made at ____________ on ____ / ____ / 20____ between:</p>
 <p><strong>PahariPath</strong> ("PahariPath", "we"), a sole proprietorship of Saksham, Udyam/MSME registered, Near GSSS, Ward No. 6, Nadaun, District Hamirpur, Himachal Pradesh – 177033. Email: hello@paharipath.in. Website: paharipath.in.</p>
 <p>Represented at signing by: Shiv Cheten Sharma (Co-founder), duly authorised by the proprietor, Saksham.</p>
 <p><strong>AND</strong></p>
 <p><strong>The Host</strong> ("Host", "you"):</p>
 <table>
 <tr><th style="width:40%">Detail</th><th>Entry</th></tr>
-<tr><td>Owner's full name</td><td class="blank"></td></tr>
-<tr><td>Father's / husband's name</td><td class="blank"></td></tr>
-<tr><td>Mobile / WhatsApp</td><td class="blank"></td></tr>
-<tr><td>Email</td><td class="blank"></td></tr>
-<tr><td>Owner's address</td><td class="blank"></td></tr>
-<tr><td>Homestay name</td><td class="blank"></td></tr>
-<tr><td>Homestay address (village, tehsil, district)</td><td class="blank"></td></tr>
-<tr><td>Google Maps pin</td><td class="blank"></td></tr>
-<tr><td>HP Homestay registration no. and valid until</td><td class="blank"></td></tr>
-<tr><td>Number of rooms listed</td><td class="blank"></td></tr>
-<tr><td>Max guests</td><td class="blank"></td></tr>
-<tr><td>Founding Host (signed on or before 28 February 2027)</td><td>Yes / No</td></tr>
+<tr><td>Owner's full name</td><td class="blank" data-f="owner_name"></td></tr>
+<tr><td>Father's / husband's name</td><td class="blank" data-f="relation_name"></td></tr>
+<tr><td>Mobile / WhatsApp</td><td class="blank" data-f="owner_phone"></td></tr>
+<tr><td>Email</td><td class="blank" data-f="owner_email"></td></tr>
+<tr><td>Owner's address</td><td class="blank" data-f="owner_address"></td></tr>
+<tr><td>Homestay name</td><td class="blank" data-f="homestay_name"></td></tr>
+<tr><td>Homestay address (village, tehsil, district)</td><td class="blank" data-f="homestay_address"></td></tr>
+<tr><td>Google Maps pin</td><td class="blank" data-f="map_url"></td></tr>
+<tr><td>HP Homestay registration no. and valid until</td><td class="blank" data-f="registration"></td></tr>
+<tr><td>Number of rooms listed</td><td class="blank" data-f="rooms"></td></tr>
+<tr><td>Max guests</td><td class="blank" data-f="max_guests"></td></tr>
+<tr><td>Founding Host (signed on or before 28 February 2027)</td><td data-f="founding">Yes / No</td></tr>
 </table>
 
 <h2>1. Purpose, definitions and term</h2>
@@ -155,10 +160,10 @@
 <h2>Signatures</h2>
 <table>
 <tr><th style="width:26%"></th><th>PahariPath</th><th>Host</th></tr>
-<tr><td>Name</td><td>Saksham (Proprietor), signed by Shiv Cheten Sharma (Co-founder)</td><td class="blank"></td></tr>
-<tr><td>Signature</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td>Date</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td>Place</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td>Name</td><td>Saksham (Proprietor), signed by Shiv Cheten Sharma (Co-founder)</td><td class="blank" data-f="owner_name"></td></tr>
+<tr><td>Signature</td><td class="blank" data-f="pp_sign"></td><td class="blank" data-f="host_sign"></td></tr>
+<tr><td>Date</td><td class="blank" data-f="pp_date"></td><td class="blank" data-f="sign_date"></td></tr>
+<tr><td>Place</td><td class="blank" data-f="pp_place"></td><td class="blank" data-f="sign_place"></td></tr>
 <tr><td>Witness 1 (name, signature)</td><td class="blank"></td><td class="blank"></td></tr>
 <tr><td>Witness 2 (name, signature)</td><td class="blank"></td><td class="blank"></td></tr>
 </table>
@@ -166,20 +171,20 @@
 <h2>Annexure A – Rooms, rates and cancellation policy</h2>
 <table>
 <tr><th>Room name / type</th><th>Beds</th><th>Max guests</th><th>Room Rate per night (₹)</th><th>Peak-season rate (₹)</th><th>Meals included</th></tr>
+<tbody data-f="room_rows"><tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
 </table>
-<p>Extra person charge: ₹ ______ per night. Meals not included: breakfast ₹ ____, lunch ₹ ____, dinner ₹ ____.</p>
+<p data-f="extras_en">Extra person charge: ₹ ______ per night. Meals not included: breakfast ₹ ____, lunch ₹ ____, dinner ₹ ____.</p>
 <p>Peak-season dates: ______________________</p>
 <p>Cancellation policy (tick one):</p>
 <ul>
-<li>☐ <strong>Flexible</strong>: full refund up to 2 days before check-in; no refund after that.</li>
-<li>☐ <strong>Moderate</strong>: full refund up to 7 days before; 50% refund 2–7 days before; no refund after that.</li>
-<li>☐ <strong>Strict</strong>: 50% refund up to 14 days before; no refund after that.</li>
+<li><span data-can="flexible">☐</span> <strong>Flexible</strong>: full refund up to 2 days before check-in; no refund after that.</li>
+<li><span data-can="moderate">☐</span> <strong>Moderate</strong>: full refund up to 7 days before; 50% refund 2–7 days before; no refund after that.</li>
+<li><span data-can="strict">☐</span> <strong>Strict</strong>: 50% refund up to 14 days before; no refund after that.</li>
 </ul>
-<p>Check-in time: ______ Check-out time: ______</p>
-<p>House rules (alcohol, smoking, pets, quiet hours): ______________________</p>
+<p>Check-in time: <span data-f="checkin">______</span> Check-out time: <span data-f="checkout">______</span></p>
+<p>House rules (alcohol, smoking, pets, quiet hours): <span data-f="house_rules">______________________</span></p>
 
 <h2>Annexure B – Documents and payout details</h2>
 <p>To be collected after PahariPath approves the listing:</p>
@@ -199,31 +204,32 @@
 <h1>PahariPath</h1>
 <p class="sub">होमस्टे पार्टनर समझौता</p>
 <p class="tag">ज़िम्मेदार पर्यटन · अनछुआ हिमाचल प्रदेश</p>
-<p class="note">यह वह मानक समझौता है जिस पर PahariPath का हर होमस्टे पार्टनर हस्ताक्षर करता है। आपके कमरे और कीमत भरी हुई, आपकी हस्ताक्षर की हुई कॉपी ही आप पर लागू होती है। सवाल? <a href="mailto:hello@paharipath.in">hello@paharipath.in</a></p>
-<p style="text-align:center;color:#777;font-family:sans-serif;font-size:13px">समझौता संख्या PP-HS-________</p>
+<div class="signed" data-signed hidden></div>
+<p class="note std">यह वह मानक समझौता है जिस पर PahariPath का हर होमस्टे पार्टनर हस्ताक्षर करता है। आपके कमरे और कीमत भरी हुई, आपकी हस्ताक्षर की हुई कॉपी ही आप पर लागू होती है। सवाल? <a href="mailto:hello@paharipath.in">hello@paharipath.in</a></p>
+<p style="text-align:center;color:#777;font-family:sans-serif;font-size:13px">समझौता संख्या <span data-f="agreement_no">PP-HS-________</span></p>
 <hr>
 <p class="intro">PahariPath परिवार में आपका स्वागत है। हम सोच-समझकर यात्रा करने वाले यात्रियों को हिमाचल के शांत कोनों तक लाते हैं, और आप जैसे घर इस सफ़र की आत्मा हैं। यह समझौता सरल और निष्पक्ष तरीक़े से बताता है कि हम साथ मिलकर कैसे काम करेंगे।</p>
 
 <h2>पक्षकार और संपत्ति</h2>
-<p>यह होमस्टे पार्टनर समझौता ("समझौता") ____________ (स्थान) में दिनांक ____ / ____ / 20____ को निम्नलिखित के बीच किया जा रहा है:</p>
+<p data-f="made_hi">यह होमस्टे पार्टनर समझौता ("समझौता") ____________ (स्थान) में दिनांक ____ / ____ / 20____ को निम्नलिखित के बीच किया जा रहा है:</p>
 <p><strong>PahariPath</strong> ("PahariPath", "हम"), सक्षम की एकल स्वामित्व (sole proprietorship) फ़र्म, Udyam/MSME पंजीकृत, पता: Near GSSS, वार्ड नं. 6, नादौन, ज़िला हमीरपुर, हिमाचल प्रदेश – 177033। ईमेल: hello@paharipath.in। वेबसाइट: paharipath.in।</p>
 <p>हस्ताक्षर के समय प्रतिनिधि: शिव चेतन शर्मा (सह-संस्थापक), जिन्हें मालिक (proprietor) सक्षम ने अधिकृत किया है।</p>
 <p><strong>और</strong></p>
 <p><strong>होस्ट</strong> ("होस्ट", "आप"):</p>
 <table>
 <tr><th style="width:40%">विवरण</th><th>जानकारी</th></tr>
-<tr><td>मालिक का पूरा नाम</td><td class="blank"></td></tr>
-<tr><td>पिता / पति का नाम</td><td class="blank"></td></tr>
-<tr><td>मोबाइल / WhatsApp</td><td class="blank"></td></tr>
-<tr><td>ईमेल</td><td class="blank"></td></tr>
-<tr><td>मालिक का पता</td><td class="blank"></td></tr>
-<tr><td>होमस्टे का नाम</td><td class="blank"></td></tr>
-<tr><td>होमस्टे का पता (गाँव, तहसील, ज़िला)</td><td class="blank"></td></tr>
-<tr><td>Google Maps लोकेशन</td><td class="blank"></td></tr>
-<tr><td>HP होमस्टे पंजीकरण संख्या और वैधता तिथि</td><td class="blank"></td></tr>
-<tr><td>लिस्ट किए जाने वाले कमरों की संख्या</td><td class="blank"></td></tr>
-<tr><td>अधिकतम मेहमान</td><td class="blank"></td></tr>
-<tr><td>फ़ाउंडिंग होस्ट (28 फ़रवरी 2027 तक हस्ताक्षर)</td><td>हाँ / नहीं</td></tr>
+<tr><td>मालिक का पूरा नाम</td><td class="blank" data-f="owner_name"></td></tr>
+<tr><td>पिता / पति का नाम</td><td class="blank" data-f="relation_name"></td></tr>
+<tr><td>मोबाइल / WhatsApp</td><td class="blank" data-f="owner_phone"></td></tr>
+<tr><td>ईमेल</td><td class="blank" data-f="owner_email"></td></tr>
+<tr><td>मालिक का पता</td><td class="blank" data-f="owner_address"></td></tr>
+<tr><td>होमस्टे का नाम</td><td class="blank" data-f="homestay_name"></td></tr>
+<tr><td>होमस्टे का पता (गाँव, तहसील, ज़िला)</td><td class="blank" data-f="homestay_address"></td></tr>
+<tr><td>Google Maps लोकेशन</td><td class="blank" data-f="map_url"></td></tr>
+<tr><td>HP होमस्टे पंजीकरण संख्या और वैधता तिथि</td><td class="blank" data-f="registration"></td></tr>
+<tr><td>लिस्ट किए जाने वाले कमरों की संख्या</td><td class="blank" data-f="rooms"></td></tr>
+<tr><td>अधिकतम मेहमान</td><td class="blank" data-f="max_guests"></td></tr>
+<tr><td>फ़ाउंडिंग होस्ट (28 फ़रवरी 2027 तक हस्ताक्षर)</td><td data-f="founding">हाँ / नहीं</td></tr>
 </table>
 
 <h2>1. उद्देश्य, परिभाषाएँ और अवधि</h2>
@@ -309,10 +315,10 @@
 <h2>हस्ताक्षर</h2>
 <table>
 <tr><th style="width:26%"></th><th>PahariPath</th><th>होस्ट</th></tr>
-<tr><td>नाम</td><td>सक्षम (मालिक), हस्ताक्षरकर्ता: शिव चेतन शर्मा (सह-संस्थापक)</td><td class="blank"></td></tr>
-<tr><td>हस्ताक्षर</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td>तारीख़</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td>स्थान</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td>नाम</td><td>सक्षम (मालिक), हस्ताक्षरकर्ता: शिव चेतन शर्मा (सह-संस्थापक)</td><td class="blank" data-f="owner_name"></td></tr>
+<tr><td>हस्ताक्षर</td><td class="blank" data-f="pp_sign"></td><td class="blank" data-f="host_sign"></td></tr>
+<tr><td>तारीख़</td><td class="blank" data-f="pp_date"></td><td class="blank" data-f="sign_date"></td></tr>
+<tr><td>स्थान</td><td class="blank" data-f="pp_place"></td><td class="blank" data-f="sign_place"></td></tr>
 <tr><td>गवाह 1 (नाम, हस्ताक्षर)</td><td class="blank"></td><td class="blank"></td></tr>
 <tr><td>गवाह 2 (नाम, हस्ताक्षर)</td><td class="blank"></td><td class="blank"></td></tr>
 </table>
@@ -320,20 +326,20 @@
 <h2>अनुलग्नक A – कमरे, कीमत और रद्दीकरण नीति</h2>
 <table>
 <tr><th>कमरे का नाम / प्रकार</th><th>बेड</th><th>अधिकतम मेहमान</th><th>प्रति रात रूम रेट (₹)</th><th>पीक सीज़न रेट (₹)</th><th>खाना शामिल</th></tr>
+<tbody data-f="room_rows"><tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
 </table>
 <p>अतिरिक्त व्यक्ति शुल्क: ₹ ______ प्रति रात। अलग से खाना: नाश्ता ₹ ____, दोपहर का खाना ₹ ____, रात का खाना ₹ ____।</p>
 <p>पीक सीज़न की तारीख़ें: ______________________</p>
 <p>रद्दीकरण नीति (एक पर निशान लगाएँ):</p>
 <ul>
-<li>☐ <strong>लचीली (Flexible)</strong>: चेक-इन से 2 दिन पहले तक पूरा रिफ़ंड; उसके बाद कोई रिफ़ंड नहीं।</li>
-<li>☐ <strong>मध्यम (Moderate)</strong>: 7 दिन पहले तक पूरा रिफ़ंड; 2–7 दिन पहले 50% रिफ़ंड; उसके बाद कोई रिफ़ंड नहीं।</li>
-<li>☐ <strong>सख़्त (Strict)</strong>: 14 दिन पहले तक 50% रिफ़ंड; उसके बाद कोई रिफ़ंड नहीं।</li>
+<li><span data-can="flexible">☐</span> <strong>लचीली (Flexible)</strong>: चेक-इन से 2 दिन पहले तक पूरा रिफ़ंड; उसके बाद कोई रिफ़ंड नहीं।</li>
+<li><span data-can="moderate">☐</span> <strong>मध्यम (Moderate)</strong>: 7 दिन पहले तक पूरा रिफ़ंड; 2–7 दिन पहले 50% रिफ़ंड; उसके बाद कोई रिफ़ंड नहीं।</li>
+<li><span data-can="strict">☐</span> <strong>सख़्त (Strict)</strong>: 14 दिन पहले तक 50% रिफ़ंड; उसके बाद कोई रिफ़ंड नहीं।</li>
 </ul>
-<p>चेक-इन समय: ______ चेक-आउट समय: ______</p>
-<p>घर के नियम (शराब, धूम्रपान, पालतू जानवर, शांति का समय): ______________________</p>
+<p>चेक-इन समय: <span data-f="checkin">______</span> चेक-आउट समय: <span data-f="checkout">______</span></p>
+<p>घर के नियम (शराब, धूम्रपान, पालतू जानवर, शांति का समय): <span data-f="house_rules">______________________</span></p>
 
 <h2>अनुलग्नक B – दस्तावेज़ और भुगतान विवरण</h2>
 <p>PahariPath द्वारा लिस्टिंग मंज़ूर होने के बाद लिए जाएँगे:</p>
@@ -355,8 +361,81 @@ function setLang(l){
   document.documentElement.lang = l;
   document.getElementById('bEn').classList.toggle('on', l === 'en');
   document.getElementById('bHi').classList.toggle('on', l === 'hi');
-  try { history.replaceState(null, '', l === 'hi' ? '?lang=hi' : location.pathname); } catch (e) {}
+  try { var u = new URL(location.href); if (l === 'hi') u.searchParams.set('lang', 'hi'); else u.searchParams.delete('lang'); history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
 }
+// ── Filled copy: /host-agreement.html?stay=ID (the host of that stay, or an admin) ──
+function ppToken() {
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^sb-.*-auth-token$/.test(k)) { var v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.access_token) return v.access_token; }
+    }
+  } catch (e) {}
+  return null;
+}
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function setF(name, html) { document.querySelectorAll('[data-f="' + name + '"]').forEach(function (el) { el.innerHTML = '<span class="filled">' + html + '</span>'; }); }
+function banner(html, err) { document.querySelectorAll('[data-signed]').forEach(function (el) { el.hidden = false; el.className = 'signed' + (err ? ' err' : ''); el.innerHTML = html; }); }
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function rupee(n) { n = parseInt(n); return isNaN(n) ? '' : '₹' + n.toLocaleString('en-IN'); }
+function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }); }
+async function loadCopy(stayId) {
+  var t = ppToken();
+  if (!t) { banner('To see your filled agreement, open your <a href="/host-login">host dashboard</a> on this device and log in, then come back to this link.', true); return; }
+  banner('Loading your signed agreement…');
+  var d = {};
+  try {
+    var r = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'host-agreement-copy', stayId: stayId, access_token: t }) });
+    d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(d.error || 'Could not load the agreement');
+  } catch (e) {
+    banner(esc(e.message) + (/log in/i.test(e.message) ? ' — <a href="/host-login">open host dashboard</a>' : ''), true); return;
+  }
+  var a = d.agreement, x = a.details || {};
+  document.querySelectorAll('.note.std').forEach(function (el) { el.hidden = true; });
+  var when = new Date(a.signed_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  banner('✅ <b>Signed online</b> by <b>' + esc(a.signed_name) + '</b> on ' + esc(when) + ' IST · Agreement No. <b>' + esc(a.agreement_no) + '</b> · Version ' + esc(a.version) + '<br><span style="font-size:12px">This copy was filled automatically from the listing details at the time of signing.</span>');
+  document.title = a.agreement_no + ' — ' + (x.homestay_name || 'Host agreement') + ' — PahariPath';
+  var day = fmtDate(x.signed_date_ist || a.signed_at.slice(0, 10));
+  setF('agreement_no', esc(a.agreement_no));
+  setF('made_en', 'This Homestay Partner Agreement ("Agreement") is made online at paharipath.in on ' + esc(day) + ' between:');
+  setF('made_hi', 'यह होमस्टे पार्टनर समझौता ("समझौता") paharipath.in पर ऑनलाइन दिनांक ' + esc(day) + ' को निम्नलिखित के बीच किया जा रहा है:');
+  setF('owner_name', esc(x.owner_name));
+  setF('relation_name', esc(x.relation_name));
+  setF('owner_phone', esc(x.owner_phone || '—'));
+  setF('owner_email', esc(x.owner_email));
+  setF('owner_address', esc(x.owner_address));
+  setF('homestay_name', esc(x.homestay_name));
+  setF('homestay_address', esc(x.homestay_address || '—'));
+  setF('map_url', x.map_url ? '<a href="' + esc(x.map_url) + '" target="_blank" rel="noopener">' + esc(x.map_url) + '</a>' : '—');
+  setF('registration', esc(x.registration_no || '—') + (x.registration_valid_until ? ' · valid until ' + esc(fmtDate(x.registration_valid_until)) : ''));
+  setF('rooms', esc(x.rooms || '—'));
+  setF('max_guests', esc(x.max_guests || '—'));
+  document.querySelectorAll('[data-f="founding"]').forEach(function (el) {
+    var hi = el.closest('[data-lang="hi"]');
+    el.innerHTML = '<span class="filled">' + (x.founding_host ? (hi ? 'हाँ' : 'Yes') : (hi ? 'नहीं' : 'No')) + '</span>';
+  });
+  setF('host_sign', 'Signed electronically — typed name: “' + esc(a.signed_name) + '”');
+  setF('sign_date', esc(day));
+  setF('sign_place', 'Online (paharipath.in)');
+  setF('pp_sign', 'Accepted electronically by PahariPath');
+  setF('pp_date', esc(day));
+  setF('pp_place', 'Nadaun, Hamirpur, HP');
+  var rows = (x.room_types && x.room_types.length) ? x.room_types.map(function (r) {
+    var rate = rupee(r.price) + (r.offseason_price ? '<br><span style="font-weight:400;font-size:12px">' + rupee(r.offseason_price) + ' in ' + esc((r.offseason_months || []).map(function (m) { return MONTHS[m - 1]; }).join(', ')) + '</span>' : '');
+    return '<tr><td><span class="filled">' + esc(r.name) + (r.room_count > 1 ? ' × ' + esc(r.room_count) : '') + '</span></td><td>—</td><td><span class="filled">' + esc(r.max_guests) + '</span></td><td><span class="filled">' + rate + '</span></td><td>—</td><td>—</td></tr>';
+  }) : ['<tr><td><span class="filled">' + esc(x.homestay_name) + ' (whole stay)</span></td><td>—</td><td><span class="filled">' + esc(x.max_guests || '—') + '</span></td><td><span class="filled">' + esc(x.price || '—') + '</span></td><td>—</td><td>—</td></tr>'];
+  document.querySelectorAll('[data-f="room_rows"]').forEach(function (el) { el.innerHTML = rows.join(''); });
+  setF('extras_en', 'Extra person charge, meals and peak-season dates: as agreed with PahariPath and shown on the listing.');
+  setF('checkin', esc(x.checkin_time || '—'));
+  setF('checkout', esc(x.checkout_time || '—'));
+  setF('house_rules', esc(x.house_rules || '—'));
+  document.querySelectorAll('[data-can]').forEach(function (el) { el.textContent = el.getAttribute('data-can') === x.cancellation_policy ? '☑' : '☐'; });
+}
+(function(){
+  var sid = parseInt(new URLSearchParams(location.search).get('stay'));
+  if (sid) { document.querySelectorAll('meta[name=robots]').length || document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); loadCopy(sid); }
+})();
 (function(){
   var q = new URLSearchParams(location.search).get('lang');
   var saved = null; try { saved = localStorage.getItem('pp_lang'); } catch (e) {}
