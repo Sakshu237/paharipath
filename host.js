@@ -157,8 +157,18 @@
   window.hjSendReset = async function () {
     const email = (document.getElementById('hjFpEmail')?.value || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Enter a valid email');
-    const { error } = await _sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/host-login' });
-    if (error && /rate|seconds/i.test(error.message)) return toast('Please wait a minute before asking again');
+    // Our own mail first (Supabase's built-in sender only allows ~2 emails an hour).
+    let viaSupabase = true;
+    try {
+      const r = await fetch('/api/support', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'password-reset', email }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429 || r.status === 400) return toast(j.error || 'Please wait a few minutes before asking again');
+      if (r.ok && j.success && !j.fallback) viaSupabase = false;
+    } catch (e) { /* network problem: fall back below */ }
+    if (viaSupabase) {
+      const { error } = await _sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://paharipath.in/host-login' });
+      if (error && /rate|seconds/i.test(error.message)) return toast('Too many reset emails right now — please try again in an hour, or WhatsApp us');
+    }
     closeModal();
     toast('If this email has a host login, a reset link is on its way. Check spam too.');
   };

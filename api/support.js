@@ -281,6 +281,62 @@ module.exports = async (req, res) => {
     }
 
     // ═══════════════════════════════════════════════
+    // action: 'password-reset' — PUBLIC, rate-limited. Sends the "set a new
+    // password" link through our own Zoho mail instead of Supabase's built-in
+    // sender (which only allows a couple of emails an hour and was silently
+    // dropping resets). Always answers the same way whether or not the email
+    // has a login, so it can't be used to discover accounts.
+    // If Zoho isn't configured the browser falls back to Supabase's sender.
+    // ═══════════════════════════════════════════════
+    if (action === 'password-reset') {
+      const email = (clip(req.body.email, 150) || '').toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        res.status(400).json({ error: 'Enter a valid email' });
+        return;
+      }
+      const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+      const ipKey = `pwreset-ip:${ip}`;
+      const emailKey = `pwreset-email:${email}`;
+      const [ipCount, emailCount] = await Promise.all([
+        countRecentAttempts(ipKey, svcHeaders),
+        countRecentAttempts(emailKey, svcHeaders),
+      ]);
+      if (ipCount >= MAX_ATTEMPTS || emailCount >= 3) {
+        res.status(429).json({ error: 'Too many reset requests — please wait 15 minutes and try again.' });
+        return;
+      }
+      await Promise.all([logAttempt(ipKey, svcHeaders), logAttempt(emailKey, svcHeaders)]);
+
+      if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        res.status(200).json({ success: true, fallback: true });
+        return;
+      }
+      const SITE = 'https://paharipath.in';
+      const linkRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
+        method: 'POST', headers: svcHeaders,
+        body: JSON.stringify({ type: 'recovery', email, redirect_to: `${SITE}/host-login` }),
+      });
+      // No login for this email (or any other refusal): answer as if sent.
+      if (!linkRes.ok) { res.status(200).json({ success: true }); return; }
+      const link = await linkRes.json();
+      const actionLink = link.action_link || (link.properties && link.properties.action_link);
+      if (!actionLink) { res.status(200).json({ success: true }); return; }
+
+      const sent = await sendEmail({
+        to: email,
+        subject: 'Set a new password for PahariPath',
+        html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:20px;color:#2b2b2b">
+          <h2 style="color:#2d5a3d;margin:0 0 12px">Set a new password</h2>
+          <p style="line-height:1.6">We got a request to reset the password for your PahariPath login (${esc(email)}). Tap the button below to choose a new one.</p>
+          <p style="margin:22px 0"><a href="${esc(actionLink)}" style="background:#1f3d2b;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;display:inline-block">Choose a new password</a></p>
+          <p style="font-size:13px;color:#666;line-height:1.6">This link works once and expires in 1 hour. If you didn't ask for this, you can ignore this email — your password stays the same.</p>
+          <p style="font-size:13px;color:#666">— Team PahariPath · <a href="${SITE}" style="color:#2d5a3d">paharipath.in</a></p></div>`,
+      });
+      res.status(200).json(sent ? { success: true } : { success: true, fallback: true });
+      return;
+    }
+
+    // ═══════════════════════════════════════════════
     // action: 'partner-status' — PUBLIC, rate-limited. An applicant checks their
     // application with the email + WhatsApp number they applied with (both must match).
     // ═══════════════════════════════════════════════
