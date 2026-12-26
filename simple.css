@@ -191,6 +191,8 @@ body:has(#pd[style*="block"]) .pp-wa,body:has(#pd.open) .pp-wa,body:has(#spSheet
 @media(min-width:900px){.sp-pledge{grid-template-columns:repeat(4,1fr)}}
 /* Frozen features (simple.js FREEZE) */
 body.pp-freeze .sp-frz{display:none!important}
+/* Hidden until a real stay is live (simple.js checkStays) */
+body.pp-nostays .sp-stay-only,body.pp-nostays [onclick*="stays-bg"],body.pp-nostays [onclick*="openManageBooking"],.sp-nostay-here{display:none!important}
 body.sp nav .nr .sp-nav-off{display:none!important}
 .sp-sortrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sp-busyline{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3e9e4;font-size:13.5px;color:#55625b;line-height:1.6}
@@ -227,8 +229,6 @@ body.sp .sp-map-off{display:none!important}
 .sp-rbar .sp-link{min-height:36px;padding:0}
 /* More frozen bits (no bookings / payments / PAHADI yet) */
 body.pp-freeze [onclick^="addCarbonOffset"],
-body.pp-freeze [onclick*="stays-bg"],
-body.pp-freeze [onclick*="openManageBooking"],
 body.pp-freeze [onclick*="openTravellerProfile"],
 body.pp-freeze .itn-sum{display:none!important}
 /* Slim cookie bar (was a big block covering a third of a phone screen) */

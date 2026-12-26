@@ -592,10 +592,10 @@ module.exports = async (req, res) => {
       let warning;
       if (!emailSent) {
         warning = loginExisted
-          ? `The stay is live, but the welcome email failed to send. ${app.email} already had a login — tell them to sign in with their existing password.`
+          ? `The stay is approved (hidden until setup is finished), but the welcome email failed to send. ${app.email} already had a login — tell them to sign in with their existing password.`
           : `Login was created but the welcome email failed to send. Share this temporary password with ${app.email} manually: ${tempPassword}`;
       } else if (loginExisted) {
-        warning = `The stay is live. ${app.email} already had a login, so no new password was created — they were told to use their existing one.`;
+        warning = `The stay is approved but not on the site yet — the host must finish Setup and tap Go live, or use “Make live now” in Host Onboarding. ${app.email} already had a login, so no new password was created — they were told to use their existing one.`;
       }
       res.status(200).json({
         success: true, stay: newStay, emailSent, loginExisted,

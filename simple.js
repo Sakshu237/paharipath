@@ -18,9 +18,23 @@
 (function () {
   'use strict';
 
-  // FREEZE (Nov 2026): no real host partners or bookings yet, so booking, stays listings,
-  // traveller login / PAHADI profile and "manage booking" are hidden. Code stays; flip to false to bring them back.
+  // FREEZE (Nov 2026): traveller login / PAHADI profile, carbon offset etc. are hidden. Flip to false to bring them back.
   var FREEZE = true;
+  // STAYS (Dec 2026): stay listings and "manage booking" switch themselves on as soon as one real stay is live
+  // (has a host login, status active or full, not a sample). With none live, Stays opens the "Find me a stay" form.
+  var _staysLive = false, _staysSettled = false, _wantStays = false, _appReady = false;
+  function realStays() {
+    var ids = window.PP_CFG && window.PP_CFG.bookableStayIds; if (!Array.isArray(ids)) return [];
+    try { return STAYS.filter(function (s) { return (s.status === 'active' || s.status === 'full') && ids.indexOf(s.id) >= 0; }); } catch (e) { return []; }
+  }
+  function checkStays(force) {
+    var was = _staysLive;
+    _staysLive = realStays().length > 0;
+    document.body.classList.toggle('pp-nostays', !_staysLive);
+    if (was !== _staysLive && S.tab === 'home' && $('spHome')) renderHome();
+    if (_staysLive || force || (_appReady && window.PP_CFG && Array.isArray(window.PP_CFG.bookableStayIds))) _staysSettled = true;
+    if (_staysSettled && _wantStays) { _wantStays = false; if (_staysLive) show('stays'); else openStay(); }
+  }
 
   var WA_NUMBER = '919317110366'; // PahariPath support WhatsApp (same as Help & Support)
 
@@ -469,7 +483,7 @@
     html += '<div class="sp-sec sp-minis">' +
       '<button class="sp-mini snow" data-act="snow"><span aria-hidden="true">❄️</span><span class="sp-mini-tx"><b>' + esc(S.dateKey === 'now' ? tt.snowToday : tt.snowOn + ' ' + dateLabelShort()) + '</b>' +
       '<span>' + esc(snow.length ? snow.slice(0, 3).join(', ') + (snow.length > 3 ? ' +' + (snow.length - 3) : '') : tt.snowNone) + '</span></span><span aria-hidden="true">›</span></button>' +
-      '<button class="sp-mini" data-act="stay"><span aria-hidden="true">🏡</span><span class="sp-mini-tx"><b>' + esc(tt.stayTitle) + '</b><span>' + esc(tt.stayBtn) + '</span></span><span aria-hidden="true">›</span></button>' +
+      '<button class="sp-mini" ' + (_staysLive ? 'data-act="tab" data-tab="stays"' : 'data-act="stay"') + '><span aria-hidden="true">🏡</span><span class="sp-mini-tx"><b>' + esc(tt.stayTitle) + '</b><span>' + esc(tt.stayBtn) + '</span></span><span aria-hidden="true">›</span></button>' +
       '</div></div>';
     el.innerHTML = html;
   }
@@ -636,7 +650,11 @@
   function show(tab, opts) {
     opts = opts || {};
     if (['home', 'explore', 'crowd', 'plan', 'saved', 'map', 'stays'].indexOf(tab) < 0) tab = 'home';
-    if (FREEZE && tab === 'stays') { tab = 'home'; setTimeout(function () { openStay(); }, 0); }
+    _wantStays = false;
+    if (tab === 'stays' && !_staysLive) {
+      tab = 'home';
+      if (_staysSettled) setTimeout(function () { openStay(); }, 0); else _wantStays = true;   // still loading: decide when the stays arrive
+    }
     S.tab = tab;
     try {
       var pd = $('pd');
@@ -696,6 +714,7 @@
     }).join('');
     var sv = $('spSavedTop');
     if (sv) { var c = saved().length; sv.setAttribute('aria-label', tabLabel('saved') + (c ? ' (' + c + ')' : '')); sv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS.saved + '</svg>' + (c ? '<span class="sp-badge">' + c + '</span>' : ''); }
+    var ask = $('spStayAsk'); if (ask) ask.innerHTML = '<button class="sp-btn ghost" data-act="stay">💬 ' + esc(tt.stayBtn) + '</button>';
     var ms = $('spMapStay'); if (ms) ms.textContent = '🏡 ' + tt.stayBtn;
     var nl = document.querySelector('nav .nl');
     if (nl) nl.innerHTML = ['explore', 'crowd', 'plan', 'saved'].map(function (k) { return '<li><a data-tab="' + k + '" href="#/' + k + '">' + esc(tabLabel(k)) + '</a></li>'; }).join('') +
@@ -914,24 +933,39 @@
     document.body.classList.add('pp-freeze');
     var tag = function (el) { if (el) el.classList.add('sp-frz'); };
     var byText = function (sel, re) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { if (re.test(el.textContent)) tag(el); }); };
-    byText('nav .nr .nb', /My Profile|Find Stays|Book a Stay/);           // traveller login / PAHADI, booking buttons
-    byText('#mobDrawer .mob-link', /My Profile|Find Stays/);
-    tag(document.querySelector('#mobDrawer .mob-footer'));                  // Find Stays / Book a Stay
-    byText('footer a, #view-home a', /Manage \/ Cancel Booking/);
-    var st = $('pdstays'); if (st && st.parentNode) tag(st.parentNode);     // "Stays in X · book directly" on place pages
+    byText('nav .nr .nb', /My Profile/);           // traveller login / PAHADI
+    byText('#mobDrawer .mob-link', /My Profile/);
     // Help & Support: no booking / payment / PAHADI topics or booking reference while those are paused.
     var origSup = window.openSupportMo;
     if (typeof origSup === 'function') window.openSupportMo = function () {
       var r = origSup.apply(this, arguments);
       try {
         var sel = $('supCategory');
-        if (sel) Array.prototype.slice.call(sel.options).forEach(function (o) { if (/^(booking|payment|account|host)$/.test(o.value)) o.remove(); });
-        var ref = $('supBookingRef'); if (ref && ref.parentNode) ref.parentNode.style.display = 'none';
+        if (sel) Array.prototype.slice.call(sel.options).forEach(function (o) { if ((_staysLive ? /^(payment|account)$/ : /^(booking|payment|account|host)$/).test(o.value)) o.remove(); });
+        var ref = $('supBookingRef'); if (ref && ref.parentNode && !_staysLive) ref.parentNode.style.display = 'none';
       } catch (e) { /* form changed */ }
       return r;
     };
-    byText('#mapwrap .map-filter-btn', /Has Stays/);                         // map filter that only finds placeholder stays
   }
+  /* ---------------- stays: hidden until a real one is live ---------------- */
+  function setupStays() {
+    var tag = function (el) { if (el) el.classList.add('sp-stay-only'); };
+    var byText = function (sel, re) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { if (re.test(el.textContent)) tag(el); }); };
+    byText('nav .nr .nb', /Find Stays|Book a Stay/);
+    byText('#mobDrawer .mob-link', /Find Stays/);
+    tag(document.querySelector('#mobDrawer .mob-footer'));                  // Find Stays / Book a Stay
+    byText('footer a, #view-home a', /Manage \/ Cancel Booking/);
+    var st = $('pdstays'); if (st) tag(st.parentNode);                      // "Stays in X" on place pages
+    var grid = $('stgrid');
+    if (grid && !$('spStayAsk')) { var ask = document.createElement('div'); ask.id = 'spStayAsk'; ask.style.cssText = 'text-align:center;margin-top:22px'; grid.parentNode.insertBefore(ask, grid.nextSibling); }
+    // renderStays runs when stays load and again when the server says which ones have a host.
+    var orig = window.renderStays;
+    if (typeof orig === 'function') window.renderStays = function () { var r = orig.apply(this, arguments); checkStays(); return r; };
+    checkStays();
+    setTimeout(function () { checkStays(true); }, 8000);                    // slow or failed load: stop waiting
+  }
+  // Place pages: show "Stays in X" only when that place has one.
+  function pdStays() { var st = $('pdstays'); if (st && st.parentNode) st.parentNode.classList.toggle('sp-nostay-here', !st.children.length); }
 
   /* ---------------- shorter cookie text (fits two lines on a phone) ---------------- */
   function cookieText() {
@@ -1017,6 +1051,7 @@
       Array.prototype.forEach.call(nr.querySelectorAll('.nb'), function (b) { if (/Find Stays|Book a Stay/.test(b.textContent)) b.classList.add('sp-hide-btn'); });
     }
     if (FREEZE) freeze();
+    setupStays();
     syncOrigin();
     simplifyMap();
     drawerExtras();
@@ -1042,9 +1077,9 @@
     };
     // Re-render when app data (places, photos, crowd news) finishes loading.
     var origRenderAll = window.renderAll;
-    if (typeof origRenderAll === 'function') window.renderAll = function () { var r = origRenderAll.apply(this, arguments); _cc = {}; _tc = {}; render(); return r; };
+    if (typeof origRenderAll === 'function') window.renderAll = function () { _appReady = true; var r = origRenderAll.apply(this, arguments); _cc = {}; _tc = {}; render(); return r; };
     var origOpenPD = window.openPD;
-    if (typeof origOpenPD === 'function') window.openPD = function (id) { var r = origOpenPD.apply(this, arguments); try { addPdBar(id); } catch (e) { /* ignore */ } return r; };
+    if (typeof origOpenPD === 'function') window.openPD = function (id) { var r = origOpenPD.apply(this, arguments); try { addPdBar(id); pdStays(); } catch (e) { /* ignore */ } return r; };
     var origRunFC = window.runFC;
     if (typeof origRunFC === 'function') window.runFC = function () { var r = origRunFC.apply(this, arguments); setTimeout(renderPlanBar, 0); return r; };
     try { if (window.PPSnow && PPSnow.ready) PPSnow.ready().then(function () { render(); }, function () { /* estimates */ }); } catch (e) { /* ignore */ }
