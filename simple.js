@@ -55,7 +55,7 @@
       heroT: 'Find a quiet place in the hills', heroS: 'Offbeat Himachal, away from the crowds — 146 places with crowd forecasts.',
       where: 'Where', when: 'When', fromLbl: 'Travelling from', searchBtn: 'Search', notSure: 'Not sure where to go? We’ll suggest a place', knowWhere: 'I know where to go', suggestMe: 'Suggest a place for me',
       sub: 'Crowd forecasts for 146 offbeat places — pick a quiet one for your dates.',
-      searchPh: 'Search a place, e.g. Tirthan', go: 'Go',
+      searchPh: 'Try Tirthan or “near Nadaun”', go: 'Go',
       helpTitle: 'Not sure where to go?', helpSub: 'Find your place in 3 taps',
       step: function (n) { return 'Question ' + n + ' of 2'; }, close: 'Close',
       q1: 'Where are you coming from?', q2: 'How many days do you have?', q3: 'What would make the trip?',
@@ -70,7 +70,9 @@
       stayBtn: 'Find me a stay', stayBrowse: 'Browse homestay previews',
       trust: 'Built by a small Himachali team from Hamirpur, for travellers who want the real hills — not the traffic jams.',
       trust1: 'Udyam registered', trust2: 'Prices kept low', trust3: 'Live crowd forecasts',
-      exploreTitle: 'Explore', all: 'All', quiet: 'Quiet', near: 'Close to me', snow: 'Snow', temples: 'Temples',
+      exploreTitle: 'Explore', all: 'All', quiet: 'Quiet', near: '📍 Near me', snow: 'Snow', temples: 'Temples',
+      nrFrom: 'Places near', nrPh: 'Town or place, e.g. Nadaun', nrGps: 'Use my location', nrGo: 'Show', nrPick: 'Our picks near', nrAll: function (n, h) { return n + ' places within ' + h; }, nrSpots: 'Small stops on the way', nrAway: function (x) { return x + ' drive'; }, nrHike: ' + walk',
+      nrAsk: 'Where are you now, or where are you staying?', nrNone: 'Nothing that close. Try a longer drive.', nrBad: 'We couldn’t find that place. Try the nearest town.', nrOut: 'You seem to be outside Himachal. Type a town instead.', nrDenied: 'Location is blocked. Type a town instead.', nrShut: function (n) { return n + (n === 1 ? ' place is' : ' places are') + ' closed on this date, so not shown.'; }, nrLocating: 'Finding you…', nrYou: 'you', nrMore: 'See everything near', nrIn: 'in', nrEst: 'Drive times are estimates. Hill roads can be slower.',
       mapView: 'Map view', showMore: 'Show more', places: function (n) { return n === 1 ? '1 place' : n + ' places'; },
       noResults: 'No places match. Try another word or filter.',
       cNature: 'Nature', cTrek: 'Treks & adventure', cCulture: 'Village & culture', sortLbl: 'Sort', sQuiet: 'Quietest first', sClose: 'Closest to you', busyOn: 'Busy on', busyNow: 'Busy today', noneHere: 'No places match. Try another filter.',
@@ -120,7 +122,9 @@
       stayBtn: 'मेरे लिए होमस्टे ढूँढें', stayBrowse: 'होमस्टे की झलक देखें',
       trust: 'हमीरपुर की एक छोटी हिमाचली टीम ने बनाया — उन यात्रियों के लिए जो असली पहाड़ चाहते हैं, ट्रैफ़िक जाम नहीं।',
       trust1: 'Udyam रजिस्टर्ड', trust2: 'कम दाम', trust3: 'भीड़ का लाइव अनुमान',
-      exploreTitle: 'जगहें खोजें', all: 'सभी', quiet: 'शांत', near: 'मेरे पास', snow: 'बर्फ़', temples: 'मंदिर',
+      exploreTitle: 'जगहें खोजें', all: 'सभी', quiet: 'शांत', near: '📍 मेरे पास', snow: 'बर्फ़', temples: 'मंदिर',
+      nrFrom: 'आसपास की जगहें', nrPh: 'शहर या जगह, जैसे Nadaun', nrGps: 'मेरी लोकेशन', nrGo: 'दिखाएँ', nrPick: 'हमारी पसंद —', nrAll: function (n, h) { return h + ' के अंदर ' + n + ' जगहें'; }, nrSpots: 'रास्ते की छोटी जगहें', nrAway: function (x) { return x + ' दूर'; }, nrHike: ' + पैदल',
+      nrAsk: 'आप अभी कहाँ हैं, या कहाँ ठहरे हैं?', nrNone: 'इतने पास कुछ नहीं मिला। थोड़ा लंबा सफ़र चुनें।', nrBad: 'यह जगह नहीं मिली। पास का शहर लिखें।', nrOut: 'आप हिमाचल से बाहर लगते हैं। शहर का नाम लिखें।', nrDenied: 'लोकेशन बंद है। शहर का नाम लिखें।', nrShut: function (n) { return n + ' जगहें इस तारीख़ को बंद हैं, इसलिए नहीं दिखाईं।'; }, nrLocating: 'लोकेशन ढूँढ रहे हैं…', nrYou: 'आप', nrMore: 'सब देखें —', nrIn: '', nrEst: 'समय अनुमानित है। पहाड़ी रास्तों पर ज़्यादा लग सकता है।',
       mapView: 'मैप देखें', showMore: 'और देखें', places: function (n) { return n + ' जगहें'; },
       noResults: 'कोई जगह नहीं मिली। दूसरा शब्द या फ़िल्टर आज़माएँ।',
       cNature: 'प्रकृति', cTrek: 'ट्रेक और एडवेंचर', cCulture: 'गाँव और संस्कृति', sortLbl: 'क्रम', sQuiet: 'सबसे शांत पहले', sClose: 'आपके सबसे पास', busyOn: 'भीड़ रहेगी —', busyNow: 'आज भीड़ —', noneHere: 'कोई जगह नहीं मिली। दूसरा फ़िल्टर आज़माएँ।',
@@ -219,7 +223,7 @@
     origin: load('pp_origin', 'Delhi'),
     help: { step: 0, city: null, days: null, like: null, kids: false },
     q: '', chip: 'all', exploreN: 20, stayDone: false, budget: 'b2',
-    cType: 'all', cSort: 'quiet', crowdN: 20, region: null, seenHow: load('pp_seen_how', '') === '1'
+    near: null, nearMax: 120, cType: 'all', cSort: 'quiet', crowdN: 20, region: null, seenHow: load('pp_seen_how', '') === '1'
   };
   function load(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -546,6 +550,80 @@
     } catch (e) { return []; }
   }
 
+  /* ---------------- near any place (engine: near.js) ----------------
+   * Checks every destination by real drive time, nearest first. Places closed on the
+   * chosen date are left out. "Our picks" = close + quiet on that date. */
+  function fmtMin(m) { var h = Math.floor(m / 60), r = m % 60; return S.lang === 'hi' ? ((h ? h + ' घंटे ' : '') + (r ? r + ' मिनट' : '')).trim() : ((h ? h + 'h ' : '') + (r ? r + ' min' : '')).trim(); }
+  function nearBase() {
+    if (!window.PPNear) return null;
+    if (S.near) return S.near;
+    var o = originObj(S.origin);
+    return o && o.kind === 'hill' ? PPNear.byName({ Kullu: 'Kullu Town', Chamba: 'Chamba Town' }[o.name] || o.name) : null;
+  }
+  function nearItem(x) {
+    var p = x.p;
+    return '<div class="sp-item"><button class="sp-open" data-act="open" data-id="' + p.id + '"><span class="sp-img">' + img(p) + '</span><span class="sp-tx">' +
+      '<span class="sp-name">' + esc(p.name) + '</span><span class="sp-small">' + esc(t().nrAway(fmtMin(x.mins)) + (x.hike ? t().nrHike : '')) + '</span>' + pill(p) + '</span></button>' + heart(p) + '</div>';
+  }
+  function nearRank(l) { return sortBy(l.filter(function (x) { return !x.multi; }).map(function (x) { return Object.assign({ x: x }, x); }), function (x) { return x.mins * 0.4 + crowd(x.p).value + (x.hike ? 20 : 0) - (tier(x.p) === 'A' ? 8 : 0); }); }
+  function nearHtml(base) {
+    var tt = t(), max = S.nearMax, all, open;
+    var look = function () { all = PPNear.list(base, max); open = all.filter(function (x) { return !shut(x.p); }); };
+    look();
+    if (open.length < 4 && max === 120) { max = 180; look(); }   // remote valleys: look a bit further by default
+    var nShut = all.length - open.length;
+    var nm = base.key === 'gps' ? tt.nrYou : base.name;
+    var h = '<div class="sp-scroll sp-nr-d">' + [60, 120, 180].map(function (m) { return '<button class="sp-chip' + (max === m ? ' on' : '') + '" data-act="near-max" data-key="' + m + '" aria-pressed="' + (max === m) + '">≤ ' + esc(fmtMin(m)) + '</button>'; }).join('') + '</div>';
+    if (!open.length) return h + '<div class="sp-empty">' + esc(tt.nrNone) + '</div>';
+    if (open.length > 7) {
+      var pk = nearRank(open).slice(0, 5);
+      h += '<h2 class="sp-h2 sp-nr-h">' + esc(tt.nrPick + ' ' + nm) + '</h2><div class="sp-hlist">' + pk.map(function (x) { return nearTile(x); }).join('') + '</div>';
+    }
+    h += '<h2 class="sp-h2 sp-nr-h">' + esc(tt.nrAll(open.length, fmtMin(max))) + '</h2><div class="sp-grid">' + open.map(nearItem).join('') + '</div>';
+    var sp = PPNear.spots(base, Math.min(max, 90)).slice(0, 10);
+    if (sp.length) h += '<h2 class="sp-h2 sp-nr-h">' + esc(tt.nrSpots) + '</h2><div class="sp-nr-s">' + sp.map(function (x) {
+      return '<button data-act="open" data-id="' + x.p.id + '"><b>' + esc(x.s.n) + '</b><span>' + esc(tt.nrAway(fmtMin(x.mins))) + (x.s.h ? ' · ' + esc(x.s.h) : '') + '</span><span>' + esc(x.s.d) + '</span></button>'; }).join('') + '</div>';
+    return h + '<p class="sp-muted sp-nr-n">' + (nShut ? esc(tt.nrShut(nShut)) + ' ' : '') + esc(tt.nrEst) + '</p>';
+  }
+  function nearTile(x) {
+    var p = x.p;
+    return '<button class="sp-tile" data-act="open" data-id="' + p.id + '"><div class="sp-img">' + img(p) + '</div><div class="sp-tb">' + pill(p) + '<span class="sp-name">' + esc(p.name) + '</span><span class="sp-small">' + esc(t().nrAway(fmtMin(x.mins)) + (x.hike ? t().nrHike : '')) + '</span></div></button>';
+  }
+  function nearPanel() {
+    var tt = t(), b = nearBase();
+    return '<form class="sp-nr" data-form="near"><label for="spNearIn" class="sp-sl">' + esc(b ? tt.nrFrom : tt.nrAsk) + '</label><div class="sp-nr-r"><input id="spNearIn" list="spNearList" autocomplete="off" placeholder="' + esc(tt.nrPh) + '" value="' + esc(b ? b.name : '') + '">' +
+      '<datalist id="spNearList">' + PPNear.names().map(function (x) { return x.name; }).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      '<button class="sp-btn" type="submit">' + esc(tt.nrGo) + '</button></div><button type="button" class="sp-link" data-act="near-gps">📍 ' + esc(tt.nrGps) + '</button></form>';
+  }
+  function setNear(base) {
+    S.near = base; S.chip = 'near'; S.q = ''; S.region = null;
+    try { if (window.plausible) plausible('Near search', { props: { from: base.key === 'gps' ? 'gps' : base.name } }); } catch (e) { /* optional */ }
+    show('explore', { keepScroll: S.tab === 'explore' });
+  }
+  function nearGps() {
+    var tt = t(); if (!navigator.geolocation) { toast(tt.nrDenied); return; }
+    toast(tt.nrLocating);
+    navigator.geolocation.getCurrentPosition(function (g) {
+      PPNear.ready().then(function () { var b = PPNear.fromGPS(g.coords.latitude, g.coords.longitude); if (b) setNear(b); else toast(tt.nrOut); });
+    }, function () { toast(tt.nrDenied); }, { timeout: 10000, maximumAge: 300000 });
+  }
+  // Row on the destination page: what else is close to this place.
+  var _pdId = null;
+  function pdNear(id) {
+    _pdId = id; if (!window.PPNear) return;
+    PPNear.ready().then(function (ok) {
+      if (!ok || _pdId !== id) return;
+      var pd = $('pd'), p = places().find(function (x) { return x.id === id; }), hg = pd && pd.querySelector('.pd-hg'), desc = pd && pd.querySelector('.pd-desc'); if (!pd || !p) return;
+      var el = $('spPdNear'); if (!el) { el = document.createElement('div'); el.id = 'spPdNear'; }
+      var ref = desc || hg; if (!ref) return;
+      if (el.previousElementSibling !== ref) ref.parentNode.insertBefore(el, ref.nextSibling);
+      var l = PPNear.list({ name: p.name, key: String(id), id: id }, 150).filter(function (x) { return !shut(x.p); });
+      l = nearRank(l).slice(0, 8);
+      el.style.display = l.length ? '' : 'none';
+      el.innerHTML = '<h3>' + esc(t().nrFrom + ' ' + p.name) + '</h3><div class="sp-hlist">' + l.map(nearTile).join('') + '</div><button class="sp-link" data-act="near-of" data-id="' + id + '">' + esc(t().nrMore + ' ' + p.name) + ' →</button>';
+    });
+  }
+
   function exploreList() {
     var q = S.q.trim().toLowerCase(), tt = t();
     var snowSet = null;
@@ -554,7 +632,6 @@
       if (q && (p.name + ' ' + (p.district || '') + ' ' + (p.famousFor || '')).toLowerCase().indexOf(q) < 0) return false;
       if (S.region) { var rg = regionOf(S.region); if (rg && rg.z.indexOf(String(p.zone || '').toLowerCase()) < 0) return false; }
       if (S.chip === 'quiet') return crowd(p).value < 30 && !shut(p);
-      if (S.chip === 'near') { var r = travel(p); return r && r.hours <= (r.far ? 5 : 8); }
       if (S.chip === 'snow') return snowSet.has(p.id) && !crowd(p).closed;
       if (S.chip === 'temples') return (p.vibes || []).indexOf('spiritual') >= 0;
       return true;
@@ -569,12 +646,29 @@
       '<input id="spQ2" type="search" placeholder="' + esc(tt.searchPh) + '" value="' + esc(S.q) + '" autocomplete="off"></form>' +
       '<div class="sp-scroll" style="margin:14px -16px 0;padding:0 16px">' + chips.map(function (c) { return '<button class="sp-chip big' + (S.chip === c[0] ? ' on' : '') + '" data-act="chip" data-chip="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
       (S.region && regionOf(S.region) ? '<div class="sp-rbar"><span>' + esc(tt.regionOn) + ' <b>' + esc((regionOf(S.region)[S.lang] || regionOf(S.region).en)[0]) + '</b></span><button class="sp-link" data-act="region-clear">' + esc(tt.clearRegion) + ' ✕</button></div>' : '') +
+      (S.chip === 'near' && window.PPNear ? nearPanel() : '') +
       '<div id="spExList"></div></div>';
     renderExploreList();
   }
+  var _nearWait = false;
   function renderExploreList() {
     var el = $('spExList'); if (!el) return;
-    var tt = t(), list = exploreList();
+    var tt = t(), base = null, q = S.q.trim();
+    if (window.PPNear) {
+      if (!PPNear.names().some(function (x) { return !x.id; }) && !_nearWait) { _nearWait = true; PPNear.ready().then(function (ok) { _nearWait = !ok; if (ok) { _tc = {}; if (S.tab === 'explore') renderExploreList(); } }); }
+      if (S.chip === 'near' && !q) { base = nearBase(); el.innerHTML = base ? nearHtml(base) : ''; return; }
+      var ask = q ? PPNear.parse(q) : null;
+      if (ask && ask.me) { base = nearBase(); el.innerHTML = '<button class="sp-btn" style="margin-top:14px" data-act="near-gps">📍 ' + esc(tt.nrGps) + '</button>' + (base ? nearHtml(base) : ''); return; }
+      if (ask) { el.innerHTML = nearHtml(ask); return; }
+    }
+    var list = exploreList();
+    // Searching a place or town by name: show it, then everything around it.
+    var named = window.PPNear && q ? (PPNear.find(q, true) || (list.length ? null : PPNear.find(q))) : null;
+    if (named) {
+      var own = list.length ? list.slice(0, 6) : places().filter(function (p) { return p.id === named.id; });
+      el.innerHTML = (own.length ? '<div class="sp-grid" style="margin-top:14px">' + own.map(item).join('') + '</div>' : '') + '<h2 class="sp-h2 sp-nr-h">' + esc(tt.nrFrom + ' ' + named.name) + '</h2>' + nearHtml(named);
+      return;
+    }
     el.innerHTML = '<p class="sp-muted" style="margin:14px 0 10px">' + esc(tt.places(list.length)) + ' · ' + esc(dateLabelShort()) + '</p>' +
       (list.length ? '<div class="sp-grid">' + list.slice(0, S.exploreN).map(item).join('') + '</div>' : '<div class="sp-empty">' + esc(tt.noResults) + '</div>') +
       (list.length > S.exploreN ? '<button class="sp-btn ghost full" data-act="more" style="margin-top:6px">' + esc(tt.showMore) + '</button>' : '');
@@ -873,7 +967,10 @@
       case 'help-close': S.help.step = 0; renderHome(); break;
       case 'help-restart': S.help = { step: 2, city: S.origin, days: null, like: null, kids: S.help.kids }; renderHome(); break;
       case 'help-answer': helpAnswer(b.dataset.val); break;
-      case 'chip': S.chip = b.dataset.chip; S.exploreN = 20; renderExplore(); break;
+      case 'chip': S.chip = b.dataset.chip; S.exploreN = 20; if (S.chip === 'near') S.q = ''; renderExplore(); break;
+      case 'near-max': S.nearMax = +b.dataset.key; renderExploreList(); break;
+      case 'near-gps': nearGps(); break;
+      case 'near-of': var np = places().find(function (x) { return x.id === id; }); if (np) { S.nearMax = 120; setNear({ name: np.name, key: String(id), id: id }); } break;
       case 'more': S.exploreN += 20; renderExploreList(); break;
       case 'ctype': S.cType = b.dataset.key; S.crowdN = 20; renderCrowd(); break;
       case 'csort': S.cSort = b.dataset.key; S.crowdN = 20; renderCrowd(); break;
@@ -915,7 +1012,7 @@
   }
   function onChange(e) {
     var tg = e.target;
-    if (tg.id === 'spFrom') { S.origin = tg.value; store('pp_origin', S.origin); _tc = {}; syncOrigin(); render(); }
+    if (tg.id === 'spFrom') { S.near = null; S.origin = tg.value; store('pp_origin', S.origin); _tc = {}; syncOrigin(); render(); }
     else if (tg.id === 'spDateIn' && tg.value) { var p = tg.value.split('-'); S.customDate = new Date(+p[0], +p[1] - 1, +p[2]); S.dateKey = 'custom'; _dopts = null; _planTouched = false; render(); }
     else if (tg.id === 'spKids') { S.help.kids = tg.checked; renderHome(); }
     else if (tg.id === 'ppDate' || tg.id === 'ppNights') { _planTouched = true; }
@@ -924,6 +1021,11 @@
   function onSubmit(e) {
     var f = e.target.closest('form[data-form]'); if (!f) return;
     e.preventDefault();
+    if (f.dataset.form === 'near') {
+      var ni = $('spNearIn'), nb = ni && (PPNear.parse(ni.value) || PPNear.find(ni.value));
+      if (nb && !nb.me) { ni.blur(); setNear(nb); } else toast(t().nrBad);
+      return;
+    }
     if (f.dataset.form === 'search') { var i = f.querySelector('input'); S.q = i ? i.value : ''; S.chip = 'all'; S.exploreN = 20; show('explore'); }
     else if (f.dataset.form === 'stay') sendStay(f);
   }
@@ -1079,11 +1181,13 @@
     var origRenderAll = window.renderAll;
     if (typeof origRenderAll === 'function') window.renderAll = function () { _appReady = true; var r = origRenderAll.apply(this, arguments); _cc = {}; _tc = {}; render(); return r; };
     var origOpenPD = window.openPD;
-    if (typeof origOpenPD === 'function') window.openPD = function (id) { var r = origOpenPD.apply(this, arguments); try { addPdBar(id); pdStays(); } catch (e) { /* ignore */ } return r; };
+    if (typeof origOpenPD === 'function') window.openPD = function (id) { var r = origOpenPD.apply(this, arguments); try { addPdBar(id); pdStays(); pdNear(id); } catch (e) { /* ignore */ } return r; };
     var origRunFC = window.runFC;
     if (typeof origRunFC === 'function') window.runFC = function () { var r = origRunFC.apply(this, arguments); setTimeout(renderPlanBar, 0); return r; };
     try { if (window.PPSnow && PPSnow.ready) PPSnow.ready().then(function () { render(); }, function () { /* estimates */ }); } catch (e) { /* ignore */ }
 
+    // Drive times switch from estimates to the real road network once it has loaded.
+    if (window.PPNear) PPNear.ready().then(function (ok) { if (ok) { _tc = {}; render(); } });
     renderChrome();
     fromHash();
   }

@@ -1285,6 +1285,14 @@
    "d": "India's first notified heritage village and its neighbour — old mansions, cobbled lanes and a village tank.",
    "q": "Pragpur heritage village",
    "img": "India's 1st heritage village (PRAGPUR), Distt. Kangra, Himachal pradesh.jpg"
+  },
+  {
+   "n": "Kaleshwar Mahadev Temple",
+   "k": "temple",
+   "h": "1 hr",
+   "d": "An old Shiva temple right on the bank of the Beas, known for its stonework and its sunken shivling. Usually far calmer than Jawalamukhi.",
+   "q": "Kaleshwar Mahadev Temple Kangra Himachal",
+   "m": 25
   }
  ],
  "115": [
@@ -1842,6 +1850,14 @@
    "d": "India's first notified heritage village and its neighbour — old mansions and cobbled lanes.",
    "q": "Pragpur heritage village",
    "img": "India's 1st heritage village (PRAGPUR), Distt. Kangra, Himachal pradesh.jpg"
+  },
+  {
+   "n": "Kaleshwar Mahadev Temple",
+   "k": "temple",
+   "h": "1 hr",
+   "d": "An old Shiva temple right on the bank of the Beas, known for its stonework and its sunken shivling. Usually far calmer than Jawalamukhi.",
+   "q": "Kaleshwar Mahadev Temple Kangra Himachal",
+   "m": 35
   }
  ],
  "85": [
@@ -1889,6 +1905,39 @@
    "t": "Very cold (−20 °C at night). Book only with local Kibber guides.",
    "img": "Snow leopard (Panthera uncia).JPG",
    "by": "Ksuryawanshi"
+  }
+ ],
+ "60": [
+  {
+   "n": "Haripur-Guler",
+   "k": "heritage",
+   "h": "1.5–2 hrs",
+   "d": "Twin towns of the old Guler kingdom, where Kangra miniature painting took shape. A ruined hill fort looks over the Banganga river.",
+   "t": "The fort is broken in places. Go in daylight and wear proper shoes.",
+   "q": "Haripur Guler Fort Kangra",
+   "m": 30
+  }
+ ],
+ "61": [
+  {
+   "n": "Haripur-Guler",
+   "k": "heritage",
+   "h": "1.5–2 hrs",
+   "d": "Twin towns of the old Guler kingdom, where Kangra miniature painting took shape. A ruined hill fort looks over the Banganga river.",
+   "t": "The fort is broken in places. Go in daylight and wear proper shoes.",
+   "q": "Haripur Guler Fort Kangra",
+   "m": 30
+  }
+ ],
+ "104": [
+  {
+   "n": "Pragpur & Garli heritage villages",
+   "k": "village",
+   "m": 45,
+   "h": "Half day",
+   "d": "India's first notified heritage village and its neighbour — old mansions, cobbled lanes and a village tank.",
+   "q": "Pragpur heritage village",
+   "img": "India's 1st heritage village (PRAGPUR), Distt. Kangra, Himachal pradesh.jpg"
   }
  ]
 }

@@ -126,7 +126,7 @@
   function loadNearby() {
     if (S.nearby) return Promise.resolve(S.nearby);
     if (!S.nearbyLoading) {
-      S.nearbyLoading = fetch('/nearby.json').then(r => r.json()).then(j => (S.nearby = j)).catch(() => (S.nearby = {}));
+      S.nearbyLoading = fetch('/nearby.json?v=20261227a').then(r => r.json()).then(j => (S.nearby = j)).catch(() => (S.nearby = {}));
     }
     return S.nearbyLoading;
   }
@@ -794,7 +794,7 @@
     const plan = buildPlan();
     const sched = editedSched(plan);
     const done = getDone();
-    const near = nearbyOf(p.id).filter(n => n.mins <= 300).slice(0, 5);
+    const near = nearbyOf(p.id).filter(n => n.mins <= 300).slice(0, 12);
     const zone = String(p.zone || '').toLowerCase();
     const moments = [
       ...(c.food ? [`Try ${c.food} — ask your host where locals eat it.`] : []),

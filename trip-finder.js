@@ -63,6 +63,7 @@
   var WHO = [['couple', 'Couple', '2'], ['family', 'Family', '4'], ['friends', 'Friends', '3'], ['solo', 'Solo', '1']];
   var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
   var HIGH_ZONES = { spiti: 1, lahaul: 1 };
+  var NEAR_NAME = { Kullu: 'Kullu Town', Chamba: 'Chamba Town' };   // town -> name in the road network
 
   /* ---------- "worth the trip" levels (from the Trip-Worthy Levels sheet) ----------
    * A = trip-worthy: can be the main suggestion for anyone, from anywhere.
@@ -180,7 +181,12 @@
   function travelFrom(o, p) {
     var c = coords()[p.id];
     if (!o || !c) return null;
-    if (o.kind === 'hill') return { hours: hillHours(o.lat, o.lng, p, c), route: 'by road' };
+    if (o.kind === 'hill') {
+      // Real road network (near.js) when it's loaded; straight-line estimate until then.
+      var rm = null;
+      try { var nb = window.PPNear && PPNear.byName(NEAR_NAME[o.name] || o.name); rm = nb ? PPNear.mins(nb, p.id) : null; } catch (e) { rm = null; }
+      return { hours: rm != null ? rm / 60 : hillHours(o.lat, o.lng, p, c), route: 'by road' };
+    }
     if (o.kind === 'road') {
       var best = null;
       GATEWAYS.forEach(function (gw) {
@@ -241,6 +247,7 @@
     // travelling in from outside Himachal; locals can still get them, ranked lower.
     var tier = tierOf(p.id), local = o.kind === 'hill';
     if (tier !== 'A' && !local) return null;
+    if (local && p.name === (NEAR_NAME[o.name] || o.name)) return null;   // they're already there
     var want = function (i) { return st.interests.indexOf(i) >= 0; };
     var bf = bestFor(p.id);
     if (bf === 'trekkers' && !want('trek') && !want('adventure')) return null;
@@ -266,7 +273,10 @@
     var snowLvl = wantSnow ? snowLevel(p, date) : 0;
     if (wantSnow && snowLvl < 2) return null;
 
-    var s = tier === 'A' ? 0 : tier === 'B' ? -20 : -40, why = [];
+    // Someone already in Himachal and within an easy drive: a small nearby place (Andretta from Nadaun)
+    // is a real suggestion, so it barely loses to a famous one further away.
+    var easy = local && tr.hours <= 2.5;
+    var s = tier === 'A' ? 0 : tier === 'B' ? (easy ? -4 : -20) : (easy ? -10 : -40), why = [];
     var modeNote = '';
     if (st.transport === 'bike') {
       var iceLvl = wantSnow ? snowLvl : snowLevel(p, date);
