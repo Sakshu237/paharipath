@@ -44,7 +44,7 @@
       going: 'Going:', from: 'From', today: 'Today', weekend: 'This weekend', nextWeekend: 'Next weekend', pick: 'Pick date',
       h1a: 'Same Himachal.', h1b: 'Without the crowd.',
       kicker: 'Responsible travel · Himachal',
-      newHere: 'New here? Here’s how it works', how1: 'Pick when you’re going', how2: 'See how busy each place will be', how3: 'Go where it’s quiet, stay with locals', gotIt: 'Got it',
+      newHere: 'New here? Here’s how it works', how1: 'Pick when you’re going', how2: 'See how busy each place will be', how3: 'Go where it’s quiet, stay with locals', gotIt: 'Got it', tourGo: 'Show me around (30 sec)',
       regionsT: 'Explore Himachal by region', regionsS: 'First time? Start with a region that fits your days.', goodFor: 'Good for', seeRegion: 'See places',
       monthT: function (m) { return 'Himachal in ' + m; }, tipsT: 'First trip to Himachal?', tipsS: 'Six things worth knowing before you go.',
       regionOn: 'Region:', clearRegion: 'Show all regions',
@@ -98,7 +98,7 @@
       going: 'कब:', from: 'कहाँ से', today: 'आज', weekend: 'इस वीकेंड', nextWeekend: 'अगला वीकेंड', pick: 'तारीख चुनें',
       h1a: 'वही हिमाचल,', h1b: 'बिना भीड़ के।',
       kicker: 'ज़िम्मेदार यात्रा · हिमाचल',
-      newHere: 'पहली बार? ऐसे काम करता है', how1: 'चुनें कब जा रहे हैं', how2: 'देखें हर जगह कितनी भीड़ होगी', how3: 'शांत जगह जाएँ, स्थानीय लोगों के साथ रुकें', gotIt: 'समझ गया',
+      newHere: 'पहली बार? ऐसे काम करता है', how1: 'चुनें कब जा रहे हैं', how2: 'देखें हर जगह कितनी भीड़ होगी', how3: 'शांत जगह जाएँ, स्थानीय लोगों के साथ रुकें', gotIt: 'समझ गया', tourGo: 'मुझे दिखाएँ (30 सेकंड)',
       regionsT: 'इलाक़े के हिसाब से हिमाचल घूमें', regionsS: 'पहली बार? अपने दिनों के हिसाब से इलाक़ा चुनें।', goodFor: 'किसके लिए', seeRegion: 'जगहें देखें',
       monthT: function (m) { return m + ' में हिमाचल'; }, tipsT: 'हिमाचल की पहली यात्रा?', tipsS: 'जाने से पहले छह ज़रूरी बातें।',
       regionOn: 'इलाक़ा:', clearRegion: 'सभी इलाक़े दिखाएँ',
@@ -405,7 +405,7 @@
     // first visit only: three steps, dismissible
     if (!S.seenHow && h.step === 0) {
       html += '<div class="sp-how"><div class="sp-row" style="margin-bottom:8px"><b>' + esc(tt.newHere) + '</b><button class="sp-link" data-act="how-ok">' + esc(tt.gotIt) + '</button></div><ol>' +
-        [tt.how1, tt.how2, tt.how3].map(function (x, i) { return '<li><span>' + (i + 1) + '</span>' + esc(x) + '</li>'; }).join('') + '</ol></div>';
+        [tt.how1, tt.how2, tt.how3].map(function (x, i) { return '<li><span>' + (i + 1) + '</span>' + esc(x) + '</li>'; }).join('') + '</ol>' + (window.PPTour ? '<button class="sp-link" data-act="tour">👋 ' + esc(tt.tourGo) + ' →</button>' : '') + '</div>';
     }
 
     // help me choose
@@ -975,6 +975,7 @@
       case 'ctype': S.cType = b.dataset.key; S.crowdN = 20; renderCrowd(); break;
       case 'csort': S.cSort = b.dataset.key; S.crowdN = 20; renderCrowd(); break;
       case 'cmore': S.crowdN += 20; renderCrowdList(); break;
+      case 'tour': if (window.PPTour) PPTour.start(); break;
       case 'how-ok': S.seenHow = true; store('pp_seen_how', '1'); renderHome(); break;
       case 'region': S.region = b.dataset.key; S.q = ''; S.chip = 'all'; S.exploreN = 20; show('explore'); window.scrollTo(0, 0); break;
       case 'region-clear': S.region = null; S.exploreN = 20; renderExplore(); break;
