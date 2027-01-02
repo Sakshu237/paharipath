@@ -2,6 +2,10 @@
   "regions": [
     "bom1"
   ],
+  "redirects": [
+    { "source": "/sample-stays", "destination": "/for-hosts", "permanent": false },
+    { "source": "/sample-stays.html", "destination": "/for-hosts", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",
@@ -30,10 +34,6 @@
     {
       "source": "/for-hosts",
       "destination": "/for-hosts.html"
-    },
-    {
-      "source": "/sample-stays",
-      "destination": "/sample-stays.html"
     }
   ],
   "crons": [

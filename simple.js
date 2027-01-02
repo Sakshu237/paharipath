@@ -67,7 +67,7 @@
       quietOn: 'Quiet on', leastBusy: 'Least busy on', quietToday: 'Quiet today', seeAll: 'See all',
       snowOn: 'Snow likely on', snowToday: 'Snow likely today', snowNone: 'No snow expected at places you can drive to on these dates.', snowMore: 'Open snow finder',
       stayTitle: 'Need a homestay?', staySub: 'Tell us where and when. We’ll WhatsApp you 2–3 local homestays within 24 hours.',
-      stayBtn: 'Find me a stay', stayBrowse: 'Browse homestay previews',
+      stayBtn: 'Find me a stay',
       trust: 'Built by a small Himachali team from Hamirpur, for travellers who want the real hills — not the traffic jams.',
       trust1: 'Udyam registered', trust2: 'Prices kept low', trust3: 'Live crowd forecasts',
       exploreTitle: 'Explore', all: 'All', quiet: 'Quiet', near: '📍 Near me', snow: 'Snow', temples: 'Temples',
@@ -119,7 +119,7 @@
       quietOn: 'शांत जगहें:', leastBusy: 'सबसे कम भीड़:', quietToday: 'आज शांत जगहें', seeAll: 'सभी देखें',
       snowOn: 'बर्फ़ की संभावना:', snowToday: 'आज बर्फ़ की संभावना', snowNone: 'इन तारीखों पर सड़क से पहुँचने वाली जगहों पर बर्फ़ की उम्मीद नहीं।', snowMore: 'स्नो फ़ाइंडर खोलें',
       stayTitle: 'होमस्टे चाहिए?', staySub: 'बताइए कहाँ और कब। हम 24 घंटे में WhatsApp पर 2–3 स्थानीय होमस्टे भेजेंगे।',
-      stayBtn: 'मेरे लिए होमस्टे ढूँढें', stayBrowse: 'होमस्टे की झलक देखें',
+      stayBtn: 'मेरे लिए होमस्टे ढूँढें',
       trust: 'हमीरपुर की एक छोटी हिमाचली टीम ने बनाया — उन यात्रियों के लिए जो असली पहाड़ चाहते हैं, ट्रैफ़िक जाम नहीं।',
       trust1: 'Udyam रजिस्टर्ड', trust2: 'कम दाम', trust3: 'भीड़ का लाइव अनुमान',
       exploreTitle: 'जगहें खोजें', all: 'सभी', quiet: 'शांत', near: '📍 मेरे पास', snow: 'बर्फ़', temples: 'मंदिर',
@@ -911,7 +911,7 @@
       '<label class="sp-field">' + esc(tt.fPhone) + '<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98xxxxxxxx" value="' + esc(phone) + '" required maxlength="13"></label>' +
       '<label class="sp-field">' + esc(tt.fNote) + '<input name="note" maxlength="300"></label>' +
       '<button class="sp-btn clay full" type="submit" style="margin-top:16px;min-height:52px">' + esc(tt.send) + '</button><p class="sp-muted" style="text-align:center;margin:10px 0 0">' + esc(tt.free) + '</p>' +
-      '<p style="text-align:center;margin:12px 0 0"><a href="/sample-stays" style="color:var(--pine);font-weight:600">' + esc(tt.stayBrowse) + ' →</a></p></form></div>';
+      '</form></div>';
     sheet.classList.add('on');
     document.body.style.overflow = 'hidden';
     setTimeout(function () { var f = sheet.querySelector('input[name="' + (p ? 'name' : 'where') + '"]'); if (f && !f.value) f.focus(); }, 50);
