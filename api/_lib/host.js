@@ -34,6 +34,7 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MIN_DESC = 80;
 const MAX_PHOTOS = 15;
 const MAX_PENDING = 10;
+const { signPhotoUpload } = require('./uploads');
 const PHOTO_NAME_RE = /^[A-Za-z0-9._-]{1,160}$/;
 const MAP_RE = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i;
 const DOC_EXT = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
@@ -242,6 +243,10 @@ async function actionPhotos(body, ctx) {
   const publicUrl = name => `${ctx.SUPABASE_URL}/storage/v1/object/public/stay-photos/${name}`;
   let patch, mailAdmin = 0;
 
+  if (op === 'upload-url') {
+    const u = await signPhotoUpload({ url: ctx.SUPABASE_URL, headers: ctx.headers, bucket: 'stay-photos', prefix: `host-${stay.id}`, ext: body.ext });
+    return u.error ? [u.error[0], { error: u.error[1] }] : [200, { success: true, path: u.path, token: u.token }];
+  }
   if (op === 'submit') {
     const add = arr(body.photos).map(p => {
       const m = String(p || '').match(/^stay-photos\/(.+)$/);

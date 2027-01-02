@@ -376,21 +376,27 @@
   };
 
   window.ppRmUpload = async function (input) {
-    const stayId = adminStaySel(); const files = Array.from(input.files || []).filter(f => /^image\//.test(f.type)); input.value = '';
-    if (!stayId || !files.length) return;
+    const stayId = adminStaySel(); const files = Array.from(input.files || []).filter(ppIsPhoto); input.value = '';
+    if (!stayId) return toast('Choose a stay first');
+    if (!files.length) return toast('Please choose photos (JPG or PNG)');
     const msg = document.getElementById('rmUpMsg'), box = document.getElementById('rmPhotos');
-    const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2, '0')).join('');
-    let ok = 0;
-    for (let i = 0; i < files.length && i < 20; i++) {
-      if (msg) msg.textContent = `Uploading ${i + 1} of ${files.length}…`;
-      const blob = typeof ppCompress === 'function' ? await ppCompress(files[i]) : files[i];
-      const name = `room-${stayId}-${rand()}.jpg`;
-      const { error } = await _sb.storage.from('stay-photos').upload(name, blob, { upsert: false, contentType: blob.type || 'image/jpeg' });
-      if (error) { if (msg) msg.textContent = 'Upload failed: ' + error.message; continue; }
-      const { data } = _sb.storage.from('stay-photos').getPublicUrl(name);
+    const link = async ext => {
+      const { data: { session } } = await _sb.auth.getSession();
+      if (!session) return { error: 'Your admin session has expired — please sign in again' };
+      const q = await fetch('/api/dest-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'room-photo-upload-url', access_token: session.access_token, stayId, ext }) });
+      const d = await q.json().catch(() => ({}));
+      return q.ok ? d : { error: d.error || 'Could not start the photo upload' };
+    };
+    let ok = 0, why = '';
+    const n = Math.min(files.length, 20);
+    for (let i = 0; i < n; i++) {
+      if (msg) msg.textContent = `Uploading ${i + 1} of ${n}…`;
+      const s = await ppSendPhoto('stay-photos', files[i], link);
+      if (!s.path) { why = s.error; continue; }
+      const { data } = _sb.storage.from('stay-photos').getPublicUrl(s.path);
       box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + data.publicUrl; ok++;
     }
-    if (msg && ok) msg.textContent = `${ok} photo${ok > 1 ? 's' : ''} added — press Save room`;
+    if (msg) msg.textContent = (ok ? `${ok} photo${ok > 1 ? 's' : ''} added — press Save room` : '') + (why ? `${ok ? ' · ' : ''}${n - ok} failed: ${why}` : '');
   };
 
   if (typeof adTab === 'function') {

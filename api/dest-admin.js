@@ -103,6 +103,7 @@ async function signStorageRef(ref, svcHeaders) {
   return r.bucket === 'stay-photos' ? `${SUPABASE_URL}/storage/v1/object/public/${r.bucket}/${r.path}` : null;
 }
 
+const { signPhotoUpload } = require('./_lib/uploads');
 const HOST_ONLY_ACTIONS = new Set(['task-propose']);
 
 module.exports = async (req, res) => {
@@ -730,6 +731,16 @@ module.exports = async (req, res) => {
         delete r._reg; delete r._id;
       }));
       res.status(200).json({ success: true, stays: rows });
+      return;
+    }
+
+    // action: 'room-photo-upload-url' — one-time upload link for a room photo. fields: stayId, ext
+    if (action === 'room-photo-upload-url') {
+      const id = parseInt(req.body.stayId);
+      if (!id) { res.status(400).json({ error: 'Choose a stay first' }); return; }
+      const u = await signPhotoUpload({ url: SUPABASE_URL, headers: svcHeaders, bucket: 'stay-photos', prefix: `room-${id}`, ext: req.body.ext });
+      if (u.error) { res.status(u.error[0]).json({ error: u.error[1] }); return; }
+      res.status(200).json({ success: true, path: u.path, token: u.token });
       return;
     }
 

@@ -14,7 +14,9 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 // same way /api/sos.js and /api/bookings.js create-booking are — shared
 // rate_limit_log table, distinct key prefix so buckets never collide.
 const { sendEmail } = require('./_lib/email');
+const { signPhotoUpload } = require('./_lib/uploads');
 const MAX_ATTEMPTS = 5;
+const MAX_PHOTO_LINKS = 40;
 const WINDOW_MINUTES = 15;
 const MAX_NAME_LEN = 100;
 const MAX_CONTACT_LEN = 100;
@@ -143,6 +145,24 @@ module.exports = async (req, res) => {
       return;
     }
 
+
+    // action: 'photo-upload-url' — one-time upload link for a photo from someone without a
+    // login (public, rate-limited). kind: 'application' (owner form) | 'traveller' (profile / E-Pass)
+    if (action === 'photo-upload-url') {
+      const target = { application: ['stay-photos', 'app'], traveller: ['epass-photos', 'guest'] }[req.body.kind];
+      if (!target) { res.status(400).json({ error: 'Unknown photo type' }); return; }
+      const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+      const key = `photo-ip:${ip}`;
+      if (await countRecentAttempts(key, svcHeaders) >= MAX_PHOTO_LINKS) {
+        res.status(429).json({ error: 'Too many photos at once — please wait a few minutes and try again.' });
+        return;
+      }
+      await logAttempt(key, svcHeaders);
+      const u = await signPhotoUpload({ url: SUPABASE_URL, headers: svcHeaders, bucket: target[0], prefix: target[1], ext: req.body.ext });
+      if (u.error) { res.status(u.error[0]).json({ error: u.error[1] }); return; }
+      res.status(200).json({ success: true, path: u.path, token: u.token });
+      return;
+    }
 
     // ═══════════════════════════════════════════════
     // action: 'partner-apply' — a property owner submits a listing request

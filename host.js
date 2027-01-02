@@ -656,28 +656,25 @@
 
   window.hjUploadPhotos = async function (input) {
     const s = stay();
-    const files = Array.from(input.files || []).filter(f => /^image\//.test(f.type));
+    const files = Array.from(input.files || []).filter(ppIsPhoto), picked = (input.files || []).length;
     input.value = '';
-    if (!files.length) return;
+    if (!files.length) return picked ? toast('Please choose photos (JPG or PNG)') : undefined;
     const room = Math.min(10 - (s.pending_photos || []).length, 15 - (s.photos || []).length - (s.pending_photos || []).length);
     if (room <= 0) return toast('You already have the maximum number of photos');
     const msg = document.getElementById('hjUpMsg');
-    const refs = [];
-    const rand = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); };
-    for (let i = 0; i < Math.min(files.length, room); i++) {
-      if (files[i].size > 15 * 1024 * 1024) { toast(files[i].name + ' is too large (max 15 MB)'); continue; }
-      if (msg) msg.textContent = `Uploading photo ${i + 1} of ${Math.min(files.length, room)}…`;
-      const blob = typeof ppCompress === 'function' ? await ppCompress(files[i]) : files[i];
-      const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
-      const name = `host-${s.id}-${rand()}.${ext}`;
-      const { error } = await _sb.storage.from('stay-photos').upload(name, blob, { upsert: false, contentType: blob.type || 'image/jpeg' });
-      if (!error) refs.push('stay-photos/' + name);
+    const refs = [], n = Math.min(files.length, room);
+    let why = '';
+    for (let i = 0; i < n; i++) {
+      if (files[i].size > 15 * 1024 * 1024) { why = files[i].name + ' is too large (max 15 MB)'; continue; }
+      if (msg) msg.textContent = `Uploading photo ${i + 1} of ${n}…`;
+      const r = await ppSendPhoto('stay-photos', files[i], ext => api('host-photos', { stayId: s.id, op: 'upload-url', ext }));
+      if (r.path) refs.push('stay-photos/' + r.path); else why = r.error;
     }
-    if (!refs.length) { if (msg) msg.textContent = 'Upload failed. Check your connection and try again.'; return; }
+    if (!refs.length) { if (msg) msg.textContent = why; return toast(why); }
     const d = await api('host-photos', { stayId: s.id, op: 'submit', photos: refs });
     if (d.error) { if (msg) msg.textContent = d.error; return toast(d.error); }
     replaceStay(d.stay);
-    toast(`📷 ${refs.length} photo${refs.length > 1 ? 's' : ''} sent — PahariPath will review ${refs.length > 1 ? 'them' : 'it'} soon`);
+    toast(`📷 ${refs.length} photo${refs.length > 1 ? 's' : ''} sent — PahariPath will review ${refs.length > 1 ? 'them' : 'it'} soon` + (why ? `. ${n - refs.length} not sent: ${why}` : ''));
     renderListing();
     setTimeout(() => document.getElementById('hjPhotos')?.scrollIntoView({ block: 'start' }), 50);
   };
